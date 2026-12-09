@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-ERP · איי.איי אלקטרוניקה</title>
+<!--
+  אפליקציית הניהול של AI-ERP. קובץ אחד, בלי ספריות ובלי שרת.
+  כל הנתונים עוברים דרך WF13 ב-n8n. כתובת ה-webhook והסוד מוזנים בדפדפן (כפתור "חיבור"),
+  ולא כתובים בקוד. מפתח Airtable לא מגיע לדפדפן אף פעם.
+-->
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f9; --surface: #ffffff; --line: #e3e6ea; --text: #191919; --muted: #5f6670;
+    --accent: #257de0; --accent-ink: #ffffff; --bar: #257de0;
+    --good: #0b7a2a; --warn: #9a6400; --bad: #c0302f; --chip: #eef1f4;
+    --radius: 10px; --shadow: 0 1px 2px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121212; --surface: #1c1c1c; --line: #33363b; --text: #efefef; --muted: #a0a6ad;
+      --accent: #338ced; --bar: #338ced; --good: #3fbf62; --warn: #e0a83a; --bad: #f07071; --chip: #2a2d31;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--surface);
+           border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; white-space: nowrap; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+  nav button { background: none; border: 0; padding: 6px 12px; border-radius: 8px; color: var(--muted); font: inherit; cursor: pointer; }
+  nav button[aria-current="page"] { background: var(--chip); color: var(--text); font-weight: 600; }
+  button.primary, button.ghost { font: inherit; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 0; }
+  button.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+  button:disabled { opacity: .6; cursor: default; }
+  main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+  .banner { padding: 10px 14px; border-radius: var(--radius); margin-bottom: 16px; border: 1px solid var(--line); background: var(--surface); }
+  .banner.error { border-color: var(--bad); color: var(--bad); }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 14px; color: var(--muted); font-weight: 500; margin: 0 0 6px; }
+  .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .bars { list-style: none; margin: 8px 0 0; padding: 0; }
+  .bars li { display: grid; grid-template-columns: 90px 1fr 36px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+  .bars .track { height: 10px; background: var(--chip); border-radius: 4px; }
+  .bars .fill { height: 100%; background: var(--bar); border-radius: 4px; min-width: 2px; }
+  .bars .n { text-align: left; font-variant-numeric: tabular-nums; }
+  .tasks { margin: 8px 0 0; padding-inline-start: 18px; font-size: 14px; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+  .toolbar h2 { margin: 0; font-size: 20px; flex: 1; }
+  input, select, textarea { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); }
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; background: var(--bg); position: sticky; top: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--chip); font-size: 12px; }
+  .chip.good { color: var(--good); } .chip.warn { color: var(--warn); } .chip.bad { color: var(--bad); }
+  .empty { padding: 24px; text-align: center; color: var(--muted); }
+  a { color: var(--accent); }
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 20px; width: min(440px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h2 { margin: 0 0 12px; font-size: 18px; }
+  dialog label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+  dialog input, dialog select { width: 100%; }
+  dialog .actions { display: flex; gap: 8px; justify-content: flex-start; margin-top: 16px; }
+  .form-error { color: var(--bad); font-size: 13px; min-height: 1.2em; margin-top: 8px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  #chat { position: fixed; inset-inline-start: 16px; bottom: 16px; width: min(380px, calc(100vw - 32px)); background: var(--surface);
+          border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 6px 24px rgba(0,0,0,.15); display: none; flex-direction: column; max-height: 70vh; z-index: 10; }
+  #chat.open { display: flex; }
+  #chat header { position: static; padding: 10px 14px; }
+  #chat-log { overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 160px; }
+  .msg { padding: 8px 12px; border-radius: 12px; max-width: 85%; white-space: pre-wrap; }
+  .msg.me { background: var(--accent); color: var(--accent-ink); align-self: flex-start; }
+  .msg.bot { background: var(--chip); align-self: flex-end; }
+  .msg.err { color: var(--bad); }
+  #chat form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+  #chat input { flex: 1; }
+  #chat-toggle { position: fixed; inset-inline-start: 16px; bottom: 16px; z-index: 9; }
+</style>
+</head>
+<body>
+<header>
+  <h1>איי.איי אלקטרוניקה · AI-ERP</h1>
+  <nav id="nav" aria-label="מסכים"></nav>
+  <button class="ghost" id="refresh" type="button">רענון</button>
+  <button class="ghost" id="connect" type="button">חיבור</button>
+</header>
+
+<main id="main"></main>
+
+<button class="primary" id="chat-toggle" type="button">💬 צ׳אט עם הסוכן</button>
+<section id="chat" aria-label="צ׳אט עם סוכן המנהל">
+  <header><strong style="flex:1">סוכן המנהל</strong><button class="ghost" id="chat-close" type="button" aria-label="סגירה">✕</button></header>
+  <div id="chat-log" aria-live="polite"><div class="msg bot">שלום! אפשר לשאול למשל: מה ההכנסות החודש? כמה לא שולם?</div></div>
+  <form id="chat-form"><input id="chat-input" maxlength="500" placeholder="שאלה לסוכן…" autocomplete="off"><button class="primary">שליחה</button></form>
+</section>
+
+<dialog id="settings">
+  <form method="dialog" id="settings-form">
+    <h2>חיבור ל-n8n</h2>
+    <label for="s-url">כתובת ה-webhook של WF13 (Production URL)</label>
+    <input id="s-url" type="url" required placeholder="https://…/webhook/ai-erp-app" dir="ltr">
+    <label for="s-secret">הסוד (הערך של X-Api-Key)</label>
+    <input id="s-secret" type="password" required autocomplete="off" dir="ltr">
+    <label style="display:flex;gap:8px;align-items:center"><input id="s-remember" type="checkbox" style="width:auto"> לזכור במחשב הזה</label>
+    <div class="hint">בלי סימון, הסוד נשמר רק עד סגירת הלשונית. הוא לא נשלח לשום מקום חוץ מ-n8n.</div>
+    <div class="actions"><button class="primary" value="save">שמירה</button><button class="ghost" value="cancel" formnovalidate>ביטול</button></div>
+  </form>
+</dialog>
+
+<dialog id="create">
+  <form id="create-form" novalidate>
+    <h2 id="create-title"></h2>
+    <div id="create-fields"></div>
+    <div class="form-error" id="create-error" role="alert"></div>
+    <div class="actions"><button class="primary" id="create-save">שמירה</button><button class="ghost" type="button" id="create-cancel">ביטול</button></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+
+/* ---------- הגדרות המסכים: עמודות, סינון וטפסים ---------- */
+const VIEWS = [
+  { id: "dashboard", label: "דשבורד" },
+  { id: "Customers", label: "לקוחות", singular: "לקוח",
+    columns: [["CustomerId", "מזהה"], ["Name", "שם"], ["Email", "מייל"], ["Phone", "טלפון"], ["Created", "נוצר", "date"]],
+    form: [["Name", "שם", "text", true], ["Email", "מייל", "email"], ["Phone", "טלפון", "tel"]] },
+  { id: "Leads", label: "לידים", singular: "ליד",
+    columns: [["Name", "שם"], ["Email", "מייל"], ["Company", "חברה"], ["Status", "סטטוס", "status"], ["Created", "נוצר", "date"]],
+    form: [["Name", "שם", "text", true], ["Email", "מייל", "email", true], ["Company", "חברה", "text"]] },
+  { id: "Orders", label: "הזמנות", singular: "הזמנה",
+    columns: [["OrderNumber", "מספר"], ["CustomerId", "לקוח", "customer"], ["Product", "מוצר"], ["Quantity", "כמות", "num"],
+              ["Total", "סכום", "money"], ["Status", "סטטוס", "status"], ["Created", "נוצר", "date"]],
+    form: [["CustomerId", "לקוח", "customer", true], ["Product", "מוצר", "product", true], ["Quantity", "כמות", "number", true],
+           ["Total", "סכום כולל מע״מ (₪)", "number", true]] },
+  { id: "Invoices", label: "חשבוניות", singular: "חשבונית",
+    columns: [["InvoiceNumber", "מספר"], ["CustomerId", "לקוח", "customer"], ["Amount", "לפני מע״מ", "money"], ["VatAmount", "מע״מ", "money"],
+              ["Total", "סה״כ", "money"], ["Status", "סטטוס", "status"], ["Created", "תאריך", "date"], ["PdfUrl", "מסמך", "link"]],
+    form: [["CustomerId", "לקוח", "customer", true], ["Amount", "סכום לפני מע״מ (₪)", "number", true]],
+    note: "מספר, מע״מ וסה״כ מתמלאים אוטומטית (WF1), וה-PDF נוצר בדרייב (WF8) תוך כדקה." },
+  { id: "Products", label: "מוצרים",
+    columns: [["Name", "שם"], ["Category", "קטגוריה"], ["Price", "מחיר", "money"], ["InStock", "במלאי", "bool"], ["Description", "תיאור", "long"]] },
+  { id: "Tasks", label: "משימות", singular: "משימה",
+    columns: [["Title", "משימה"], ["Status", "סטטוס", "status"]],
+    form: [["Title", "משימה", "text", true]] },
+];
+const STATUS_LABELS = {
+  Queued: ["בתור להפקה", "warn"], Invalid: ["שגויה", "bad"], Issued: ["הופקה, לא שולמה", "warn"], Paid: ["שולמה", "good"],
+  PdfError: ["תקלה במסמך", "bad"], New: ["חדש", ""], Duplicate: ["כפול", "bad"], Contacted: ["נשלחה פנייה", ""],
+  Replied: ["ענה", ""], Interested: ["מעוניין", "good"], NotInterested: ["לא מעוניין", ""], EmailError: ["תקלה במייל", "bad"],
+  Open: ["פתוחה", ""], "In Progress": ["בטיפול", "warn"], Done: ["בוצעה", "good"],
+};
+
+/* ---------- מצב ---------- */
+const data = {};          // table -> records
+const loadErrors = {};    // table -> error text
+let view = "dashboard";
+const ui = {};            // view -> { q, status }
+
+/* ---------- עזרים ---------- */
+const $ = id => document.getElementById(id);
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null && v !== false) node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c !== null && c !== undefined) node.append(c instanceof Node ? c : String(c));
+  return node; // כל הטקסט נכנס כ-textContent, אף פעם לא כ-HTML
+}
+const shekel = new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 2 });
+const money = v => shekel.format(Number(v) || 0);
+function ddmmyyyy(value) {
+  const d = new Date(value);
+  if (!value || isNaN(d)) return "";
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+const thisMonth = value => { const d = new Date(value), n = new Date(); return !isNaN(d) && d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear(); };
+const customerName = id => (data.Customers || []).find(c => c.CustomerId === id)?.Name;
+function nextId(table, field, prefix) {
+  const max = Math.max(0, ...(data[table] || []).map(r => parseInt(String(r[field] || "").replace(/\D/g, ""), 10) || 0));
+  return prefix + String(max + 1).padStart(4, "0");
+}
+
+/* ---------- חיבור ל-WF13 ---------- */
+function settings() {
+  return { url: localStorage.getItem("aierp.url") || sessionStorage.getItem("aierp.url") || "",
+           secret: localStorage.getItem("aierp.secret") || sessionStorage.getItem("aierp.secret") || "" };
+}
+async function api(body) {
+  const { url, secret } = settings();
+  if (!url || !secret) throw new Error("צריך להגדיר חיבור (כפתור \"חיבור\" למעלה).");
+  let res;
+  try {
+    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-Api-Key": secret }, body: JSON.stringify(body) });
+  } catch {
+    throw new Error("אין חיבור לשרת n8n. לבדוק את הכתובת, ש-WF13 מפורסם, ואת החיבור לאינטרנט.");
+  }
+  if (res.status === 401 || res.status === 403) throw new Error("הסוד שגוי (403). לעדכן אותו בכפתור \"חיבור\".");
+  if (res.status === 404) throw new Error("הכתובת לא נמצאה (404). האם WF13 מפורסם?");
+  let json = {};
+  try { json = await res.json(); } catch { /* תשובה ריקה */ }
+  if (!res.ok || json.ok === false) throw new Error(json.error || `שגיאת שרת (${res.status}).`);
+  return json;
+}
+
+async function loadAll() {
+  $("refresh").disabled = true;
+  const tables = VIEWS.filter(v => v.columns).map(v => v.id);
+  await Promise.all(tables.map(async t => {
+    try { data[t] = (await api({ action: "list", table: t })).records || []; delete loadErrors[t]; }
+    catch (e) { data[t] = data[t] || []; loadErrors[t] = e.message; }
+  }));
+  $("refresh").disabled = false;
+  render();
+}
+
+/* ---------- ניווט ---------- */
+function renderNav() {
+  $("nav").replaceChildren(...VIEWS.map(v =>
+    el("button", { type: "button", "aria-current": v.id === view ? "page" : null, onclick: () => { view = v.id; render(); } }, v.label)));
+}
+
+function render() {
+  renderNav();
+  const main = $("main");
+  const errs = Object.entries(loadErrors);
+  const banner = !settings().url ? el("div", { class: "banner" }, "כדי להתחיל, לוחצים על \"חיבור\" ומזינים את כתובת WF13 ואת הסוד.")
+    : errs.length ? el("div", { class: "banner error", role: "alert" },
+        errs.length === Object.keys(data).length && new Set(errs.map(([, m]) => m)).size === 1 ? errs[0][1]
+          : errs.map(([t, m]) => `${VIEWS.find(v => v.id === t).label}: ${m}`).join(" · "))
+    : null;
+  main.replaceChildren(...[banner, view === "dashboard" ? dashboard() : tableView(VIEWS.find(v => v.id === view))].filter(Boolean));
+}
+
+/* ---------- דשבורד ---------- */
+function dashboard() {
+  const inv = data.Invoices || [];
+  const revenue = inv.filter(i => ["Issued", "Paid"].includes(i.Status) && thisMonth(i.Created));
+  const open = inv.filter(i => i.Status === "Issued");
+  const leads = data.Leads || [];
+  const counts = {};
+  for (const l of leads) counts[l.Status || "ללא סטטוס"] = (counts[l.Status || "ללא סטטוס"] || 0) + 1;
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  const tasks = (data.Tasks || []).filter(t => t.Status !== "Done");
+  const sum = list => list.reduce((s, i) => s + (Number(i.Total) || 0), 0);
+  return el("div", { class: "grid" },
+    el("section", { class: "card" }, el("h2", {}, "הכנסות החודש"), el("div", { class: "big" }, money(sum(revenue))),
+      el("div", { class: "sub" }, `${revenue.length} חשבוניות שהופקו החודש (כולל ששולמו)`)),
+    el("section", { class: "card" }, el("h2", {}, "חשבוניות פתוחות"), el("div", { class: "big" }, open.length),
+      el("div", { class: "sub" }, `${money(sum(open))} שעוד לא שולמו`)),
+    el("section", { class: "card" }, el("h2", {}, "לידים לפי סטטוס"),
+      rows.length ? el("ul", { class: "bars" }, rows.map(([s, n]) =>
+        el("li", { title: `${STATUS_LABELS[s]?.[0] || s}: ${n}` }, el("span", {}, STATUS_LABELS[s]?.[0] || s),
+          el("span", { class: "track" }, el("span", { class: "fill", style: `display:block;width:${(n / max) * 100}%` })),
+          el("span", { class: "n" }, n))))
+        : el("div", { class: "sub" }, "אין לידים עדיין")),
+    el("section", { class: "card" }, el("h2", {}, "משימות להיום"), el("div", { class: "big" }, tasks.length),
+      tasks.length ? el("ul", { class: "tasks" }, tasks.slice(0, 6).map(t => el("li", {}, t.Title)))
+        : el("div", { class: "sub" }, "אין משימות פתוחות 🎉")),
+  );
+}
+
+/* ---------- מסך טבלה עם חיפוש וסינון ---------- */
+function cell(record, [key, , type]) {
+  const v = record[key];
+  if (type === "money") return el("td", { class: "num" }, v === undefined || v === "" ? "" : money(v));
+  if (type === "num") return el("td", { class: "num" }, v ?? "");
+  if (type === "date") return el("td", {}, ddmmyyyy(v));
+  if (type === "bool") return el("td", {}, v ? "כן" : "לא");
+  if (type === "status") { const [label, tone] = STATUS_LABELS[v] || [v || "", ""]; return el("td", {}, v ? el("span", { class: "chip " + tone, title: v }, label) : ""); }
+  if (type === "customer") return el("td", { title: v }, customerName(v) ? `${customerName(v)} (${v})` : v ?? "");
+  if (type === "link") return el("td", {}, /^https:\/\/drive\.google\.com\//.test(v || "") ? el("a", { href: v, target: "_blank", rel: "noopener noreferrer" }, "PDF בדרייב") : "");
+  if (type === "long") return el("td", { title: v, style: "max-width:320px;overflow:hidden;text-overflow:ellipsis" }, v ?? "");
+  return el("td", {}, v ?? "");
+}
+
+function tableView(v) {
+  const state = ui[v.id] = ui[v.id] || { q: "", status: "" };
+  const records = [...(data[v.id] || [])].sort((a, b) => String(b.Created || "").localeCompare(String(a.Created || "")));
+  const hasStatus = v.columns.some(c => c[0] === "Status");
+  const statuses = [...new Set(records.map(r => r.Status).filter(Boolean))];
+  const body = el("tbody");
+  const fill = () => {
+    const q = state.q.trim().toLowerCase();
+    const shown = records.filter(r => (!state.status || r.Status === state.status) &&
+      (!q || v.columns.some(([k, , t]) => String(r[k] ?? "").toLowerCase().includes(q) || (t === "customer" && String(customerName(r[k]) || "").toLowerCase().includes(q)))));
+    body.replaceChildren(...(shown.length ? shown.map(r => el("tr", {}, v.columns.map(c => cell(r, c))))
+      : [el("tr", {}, el("td", { colspan: v.columns.length, class: "empty" }, records.length ? "אין תוצאות לחיפוש" : "אין רשומות"))]));
+    count.textContent = `${shown.length} מתוך ${records.length}`;
+  };
+  const count = el("span", { class: "sub" });
+  const search = el("input", { type: "search", placeholder: "חיפוש…", value: state.q, "aria-label": "חיפוש",
+    oninput: e => { state.q = e.target.value; fill(); } });
+  const filter = hasStatus ? el("select", { "aria-label": "סינון לפי סטטוס", onchange: e => { state.status = e.target.value; fill(); } },
+    el("option", { value: "" }, "כל הסטטוסים"),
+    statuses.map(s => el("option", { value: s, selected: s === state.status ? "" : null }, STATUS_LABELS[s]?.[0] || s))) : null;
+  const add = v.form ? el("button", { class: "primary", type: "button", onclick: () => openCreate(v) }, `+ ${v.singular} חדש${v.singular.endsWith("ה") ? "ה" : ""}`) : null;
+  fill();
+  return el("div", {},
+    el("div", { class: "toolbar" }, el("h2", {}, v.label), count, search, filter, add),
+    el("div", { class: "table-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, v.columns.map(c => el("th", {}, c[1])))), body)));
+}
+
+/* ---------- טופס יצירה ---------- */
+let creating = null;
+function openCreate(v) {
+  creating = v;
+  $("create-title").textContent = `${v.singular} חדש${v.singular.endsWith("ה") ? "ה" : ""}`;
+  $("create-error").textContent = "";
+  const inputs = v.form.map(([key, label, type, required]) => {
+    let input;
+    if (type === "customer") {
+      input = el("select", { id: "f-" + key, required: required ? "" : null }, el("option", { value: "" }, "בחירת לקוח…"),
+        (data.Customers || []).map(c => el("option", { value: c.CustomerId }, `${c.Name} (${c.CustomerId})`)));
+    } else if (type === "product") {
+      input = el("select", { id: "f-" + key, required: "" }, el("option", { value: "" }, "בחירת מוצר…"),
+        (data.Products || []).map(p => el("option", { value: p.Name, "data-price": p.Price }, `${p.Name} · ${money(p.Price)}`)));
+    } else {
+      input = el("input", { id: "f-" + key, type, required: required ? "" : null, min: type === "number" ? "0" : null, step: type === "number" ? "any" : null });
+    }
+    return [el("label", { for: "f-" + key }, label + (required ? " *" : "")), input];
+  });
+  const extra = [];
+  if (v.id === "Customers") extra.push(el("div", { class: "hint" }, `המזהה שיינתן: ${nextId("Customers", "CustomerId", "CUST-")}`));
+  if (v.id === "Orders") extra.push(el("div", { class: "hint" }, `מספר ההזמנה: ${nextId("Orders", "OrderNumber", "ORD-")}. הסכום מחושב ממחיר המוצר, ואפשר לשנות.`));
+  if (v.note) extra.push(el("div", { class: "hint" }, v.note));
+  if (v.form.some(f => f[2] === "customer") && !(data.Customers || []).length) extra.push(el("div", { class: "hint" }, "אין לקוחות עדיין: קודם יוצרים לקוח במסך \"לקוחות\"."));
+  $("create-fields").replaceChildren(...inputs.flat(), ...extra);
+  if (v.id === "Orders") {
+    const recalc = () => { const price = Number($("f-Product").selectedOptions[0]?.dataset.price || 0); if (price) $("f-Total").value = (price * (Number($("f-Quantity").value) || 1)).toFixed(2); };
+    $("f-Quantity").value = 1; $("f-Quantity").step = 1; $("f-Quantity").min = 1;
+    $("f-Product").addEventListener("change", recalc); $("f-Quantity").addEventListener("input", recalc);
+  }
+  $("create").showModal();
+}
+
+$("create-cancel").addEventListener("click", () => $("create").close());
+$("create-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = creating, payload = {};
+  for (const [key, label, type, required] of v.form) {
+    const raw = $("f-" + key).value.trim();
+    if (required && !raw) { $("create-error").textContent = `חסר: ${label}`; return; }
+    payload[key] = type === "number" ? Number(raw) : raw;
+  }
+  if (v.id === "Customers") payload.CustomerId = nextId("Customers", "CustomerId", "CUST-");
+  if (v.id === "Orders") payload.OrderNumber = nextId("Orders", "OrderNumber", "ORD-");
+  $("create-save").disabled = true;
+  try {
+    await api({ action: "create", table: v.id, payload });
+    $("create").close();
+    await loadAll();
+  } catch (err) {
+    $("create-error").textContent = err.message; // למשל סיבת הדחייה מ-WF13
+  } finally {
+    $("create-save").disabled = false;
+  }
+});
+
+/* ---------- חיבור ---------- */
+$("connect").addEventListener("click", () => {
+  const s = settings();
+  $("s-url").value = s.url; $("s-secret").value = s.secret; $("s-remember").checked = !!localStorage.getItem("aierp.secret");
+  $("settings").showModal();
+});
+$("settings").addEventListener("close", () => {
+  if ($("settings").returnValue !== "save") return;
+  for (const store of [localStorage, sessionStorage]) { store.removeItem("aierp.url"); store.removeItem("aierp.secret"); }
+  const store = $("s-remember").checked ? localStorage : sessionStorage;
+  store.setItem("aierp.url", $("s-url").value.trim());
+  store.setItem("aierp.secret", $("s-secret").value);
+  loadAll();
+});
+$("refresh").addEventListener("click", loadAll);
+
+/* ---------- צ׳אט ---------- */
+const chat = $("chat");
+$("chat-toggle").addEventListener("click", () => { chat.classList.add("open"); $("chat-toggle").hidden = true; $("chat-input").focus(); });
+$("chat-close").addEventListener("click", () => { chat.classList.remove("open"); $("chat-toggle").hidden = false; });
+$("chat-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const message = $("chat-input").value.trim();
+  if (!message) return;
+  const log = $("chat-log");
+  log.append(el("div", { class: "msg me" }, message));
+  $("chat-input").value = "";
+  const waiting = el("div", { class: "msg bot" }, "…");
+  log.append(waiting); log.scrollTop = log.scrollHeight;
+  try { waiting.textContent = (await api({ action: "chat", message })).reply || "(אין תשובה)"; }
+  catch (err) { waiting.textContent = err.message; waiting.classList.add("err"); }
+  log.scrollTop = log.scrollHeight;
+});
+
+render();
+if (settings().url) loadAll();
+</script>
+</body>
+</html>

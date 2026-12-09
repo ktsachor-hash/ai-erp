@@ -1,0 +1,957 @@
+{
+  "id": "aierpWF130000001",
+  "name": "WF13 — שער האפליקציה (Webhook)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "763c28d1-8be4-55a2-ae6b-f072c3dd8ae8",
+      "name": "בקשה מהאפליקציה",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-erp-app",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "APP_SECRET_CRED_ID",
+          "name": "AI-ERP App Secret"
+        }
+      },
+      "webhookId": "aierp-wf13-app-webhook"
+    },
+    {
+      "id": "dfb3857d-33f4-53f1-9b6c-ba5ac31fe448",
+      "name": "קריאת הבקשה",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "action",
+              "value": "={{ String($json.body?.action ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "table",
+              "value": "={{ String($json.body?.table ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "message",
+              "value": "={{ String($json.body?.message ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "payload",
+              "value": "={{ $json.body?.payload && typeof $json.body.payload === 'object' && !Array.isArray($json.body.payload) ? $json.body.payload : {} }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cbf3221a-829f-5e14-80b9-69165e78faf3",
+      "name": "בדיקת קלט",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "action",
+              "value": "={{ $json.action }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "table",
+              "value": "={{ $json.table }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "question",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "fields",
+              "value": "={{ ({ Invoices: { CustomerId: String($json.payload.CustomerId ?? '').trim().toUpperCase(), Amount: Number($json.payload.Amount) }, Leads: { Name: String($json.payload.Name ?? '').trim(), Email: String($json.payload.Email ?? '').trim().toLowerCase(), Company: String($json.payload.Company ?? '').trim() }, Customers: { CustomerId: String($json.payload.CustomerId ?? '').trim().toUpperCase(), Name: String($json.payload.Name ?? '').trim(), Email: String($json.payload.Email ?? '').trim().toLowerCase(), Phone: String($json.payload.Phone ?? '').trim() }, Orders: { OrderNumber: String($json.payload.OrderNumber ?? '').trim().toUpperCase(), CustomerId: String($json.payload.CustomerId ?? '').trim().toUpperCase(), Product: String($json.payload.Product ?? '').trim(), Quantity: Number($json.payload.Quantity), Total: Number($json.payload.Total), Status: 'New' }, Tasks: { Title: String($json.payload.Title ?? '').trim(), Status: 'Open' } })[$json.table] ?? {} }}",
+              "type": "object"
+            },
+            {
+              "id": "f4",
+              "name": "error",
+              "value": "={{ !['list', 'create', 'chat'].includes($json.action) ? 'פעולה לא מוכרת. מותר: list, create, chat' : $json.action === 'chat' ? ($json.message.length < 1 || $json.message.length > 500 ? 'ההודעה ריקה או ארוכה מ-500 תווים' : '') : !({ list: [\"Invoices\", \"Leads\", \"Products\", \"Tasks\", \"Customers\", \"Orders\"], create: [\"Invoices\", \"Leads\", \"Customers\", \"Orders\", \"Tasks\"] })[$json.action].includes($json.table) ? 'הטבלה לא מותרת בפעולה הזו' : $json.action === 'list' ? '' : ({ Invoices: (!(/^CUST-\\d{4,6}$/.test(String($json.payload.CustomerId ?? '').trim().toUpperCase())) ? 'מזהה לקוח בפורמט CUST-0001' : !(Number($json.payload.Amount) > 0 && Number($json.payload.Amount) <= 1000000) ? 'סכום בין 0 ל-1,000,000' : ''), Leads: (!(String($json.payload.Name ?? '').trim().length >= 2 && String($json.payload.Name ?? '').trim().length <= 100) ? 'שם באורך 2 עד 100 תווים' : !(/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/.test(String($json.payload.Email ?? '').trim().toLowerCase()) && String($json.payload.Email ?? '').trim().length <= 120) ? 'כתובת מייל תקינה' : !(String($json.payload.Company ?? '').trim().length <= 100) ? 'שם חברה עד 100 תווים' : ''), Customers: (!(/^CUST-\\d{4,6}$/.test(String($json.payload.CustomerId ?? '').trim().toUpperCase())) ? 'מזהה לקוח בפורמט CUST-0001' : !(String($json.payload.Name ?? '').trim().length >= 2 && String($json.payload.Name ?? '').trim().length <= 100) ? 'שם באורך 2 עד 100 תווים' : !(String($json.payload.Email ?? '').trim() === '' || (/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/.test(String($json.payload.Email ?? '').trim().toLowerCase()) && String($json.payload.Email ?? '').trim().length <= 120)) ? 'כתובת מייל תקינה או ריקה' : !(/^[0-9+\\- ]{0,20}$/.test(String($json.payload.Phone ?? '').trim())) ? 'טלפון: ספרות, רווח, + או - בלבד' : ''), Orders: (!(/^ORD-\\d{4,6}$/.test(String($json.payload.OrderNumber ?? '').trim().toUpperCase())) ? 'מספר הזמנה בפורמט ORD-0001' : !(/^CUST-\\d{4,6}$/.test(String($json.payload.CustomerId ?? '').trim().toUpperCase())) ? 'מזהה לקוח בפורמט CUST-0001' : !(String($json.payload.Product ?? '').trim().length >= 1 && String($json.payload.Product ?? '').trim().length <= 100) ? 'שם מוצר עד 100 תווים' : !(Number.isInteger(Number($json.payload.Quantity)) && Number($json.payload.Quantity) >= 1 && Number($json.payload.Quantity) <= 1000) ? 'כמות: מספר שלם בין 1 ל-1,000' : !(Number($json.payload.Total) > 0 && Number($json.payload.Total) <= 1000000) ? 'סכום בין 0 ל-1,000,000' : ''), Tasks: (!(String($json.payload.Title ?? '').trim().length >= 2 && String($json.payload.Title ?? '').trim().length <= 200) ? 'כותרת באורך 2 עד 200 תווים' : '') })[$json.table] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c65dbcd9-de38-541d-b327-fca90e6e941e",
+      "name": "הבקשה תקינה?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.error === '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e9081ad6-596c-5522-82a4-6cdb0a2d3f80",
+      "name": "לפי פעולה",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "list",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "list"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "create",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "create",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "create"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "chat",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "chat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "chat"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ddeee6f5-03c6-57a7-8103-cbb4832d6b88",
+      "name": "קריאת טבלה",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1700,
+        0
+      ],
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('קריאת הבקשה').first().json.table }}"
+        },
+        "returnAll": false,
+        "limit": 100,
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "8d0fa2fd-6382-57bd-9fd2-7a3ffd6a5f7a",
+      "name": "איסוף לרשימה",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2040,
+        0
+      ],
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "records",
+        "options": {}
+      }
+    },
+    {
+      "id": "8626f034-7d42-5886-8b37-1902c2cd5409",
+      "name": "החזרת רשימה",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2380,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, records: $json.records.filter(r => r.id) } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "c241bbc9-df9c-5b50-a584-66d8165f76fa",
+      "name": "שדות הרשומה",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1700,
+        700
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify($json.fields) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "36e43df1-49ee-5dda-afb4-a01a575aeec6",
+      "name": "כתיבה לטבלה",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2040,
+        700
+      ],
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('קריאת הבקשה').first().json.table }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "8dacb2a0-1c5e-5436-8fe2-effd0d54aa8e",
+      "name": "אישור יצירה",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2380,
+        700
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, id: $json.id } }}",
+        "options": {
+          "responseCode": 201
+        }
+      }
+    },
+    {
+      "id": "ec098ff6-705b-57c2-a0af-fe438a5e526e",
+      "name": "שאלה לסוכן המנהל",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1700,
+        1400
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "aierpWF900000001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "1949d109-ab69-5654-869b-0d16e86a63f8",
+      "name": "תשובת הצ׳אט",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2040,
+        1400
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, reply: $json.reply } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "a5a67479-b3e8-5ce2-85e1-602041aa2742",
+      "name": "בקשה לא תקינה",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        -700
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: $json.error } }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "127c51a5-7b18-50e1-9474-0300d3fb5a97",
+      "name": "תשובת שגיאה",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2720,
+        2100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: 'השירות לא זמין כרגע. נסו שוב בעוד דקה.' } }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    },
+    {
+      "id": "3f669e27-c73e-56a2-ab14-3bbd6b5fc5b9",
+      "name": "התראה למנהל",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3060,
+        2100
+      ],
+      "parameters": {
+        "chatId": "OWNER_CHAT_ID",
+        "text": "=⚠️ האפליקציה קיבלה שגיאה (WF13)\nפעולה: {{ $('קריאת הבקשה').first().json.action }} {{ $('קריאת הבקשה').first().json.table }}\nשגיאה: {{ String($json.error?.message ?? $json.error ?? 'לא ידועה').slice(0, 300) }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "lrFVaVSLt8r1z5wx",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "745da530-f6ee-59f6-a529-47e9d22b11df",
+      "name": "הסבר כללי",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ],
+      "parameters": {
+        "content": "## WF13 — שער האפליקציה (Webhook)\n**מה עושה:** כל קריאה וכתיבה של אפליקציית הניהול עוברת כאן. גוף הבקשה: `{ action, table, payload }`, ולצ׳אט `{ action: \"chat\", message }`.\n\n**אבטחה:** הכתובת ציבורית, לכן יש **סוד בכותרת X-Api-Key**, רשימה סגורה של טבלאות ופעולות, ובדיקת קלט. מפתח Airtable לא יוצא מ-n8n.\n\n**מה צריך:** Airtable, credential מסוג Header Auth, WF9 מפורסם, בוט המנהל.",
+        "width": 760,
+        "height": 330,
+        "color": 4
+      }
+    },
+    {
+      "id": "0b097903-9ac1-56ea-a738-d759c6ed988d",
+      "name": "פתקית הרשאות",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        760,
+        -360
+      ],
+      "parameters": {
+        "content": "### הרשימה הסגורה\n- **list**: Invoices, Leads, Products, Tasks, Customers, Orders (עד 100 רשומות)\n- **create**: Invoices, Leads, Customers, Orders, Tasks\n- **chat**: הודעה עד 500 תווים\n\nאין עדכון ואין מחיקה. יצירה ב-Invoices וב-Leads מפעילה את **WF1** ו-**WF3** (הטריגרים שלהם רואים רשומה חדשה).",
+        "width": 420,
+        "height": 330,
+        "color": 5
+      }
+    },
+    {
+      "id": "9b213448-a87a-5ede-8c14-9b3fadc74f26",
+      "name": "פתקית 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        180
+      ],
+      "parameters": {
+        "content": "### 1. בקשה מהאפליקציה\n**Webhook** (POST, נתיב **ai-erp-app**).\n\n**אימות:** Header Auth. בקשה בלי הסוד הנכון נדחית ע״י n8n (403) ולא נכנסת לתהליך.\n\nCORS פתוח, כי האפליקציה היא קובץ HTML.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "35f4e10d-8ab1-59d5-bc3f-dbe245372a7a",
+      "name": "פתקית 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        180
+      ],
+      "parameters": {
+        "content": "### 2. קריאת הבקשה\n**Edit Fields** שולף action, table, message ו-payload מגוף הבקשה, ומנקה רווחים. payload שאינו אובייקט הופך לריק.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "484b1f6b-7126-5d3e-9572-58f90b935329",
+      "name": "פתקית 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        180
+      ],
+      "parameters": {
+        "content": "### 3. בדיקת קלט\n**Edit Fields** (בלי קוד):\n- **error**: הסיבה לדחייה, או ריק אם הכול תקין\n- **fields**: רק השדות המותרים לטבלה, אחרי ניקוי\n\nשדה שלא ברשימה פשוט לא נכתב.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bb629615-44ea-5bf9-91a3-28169403815b",
+      "name": "פתקית 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        180
+      ],
+      "parameters": {
+        "content": "### 4. הבקשה תקינה?\n**IF**: אם error ריק ממשיכים. אחרת **טיפול בשגיאה**: תשובת 400 עם הסיבה בעברית.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bc1ed490-d511-5642-aaf6-0f6f7321b97c",
+      "name": "פתקית 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        180
+      ],
+      "parameters": {
+        "content": "### 5. לפי פעולה\n**Switch** שולח לאחד משלושה מסלולים: **list**, **create**, **chat**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "8672f00b-ec54-5313-a706-437b171d568d",
+      "name": "פתקית 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        180
+      ],
+      "parameters": {
+        "content": "### list: קריאת טבלה\nשולף עד **100 רשומות** מהטבלה שאושרה.\n\n**3 ניסיונות**. בכשל עובר למסלול השגיאה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "753626d8-fbd3-52a1-afe1-b85e6d7e32b2",
+      "name": "פתקית 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        180
+      ],
+      "parameters": {
+        "content": "### list: איסוף לרשימה\n**Aggregate** מאחד את כל הרשומות לשדה **records**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "a6435255-3de0-58cf-a23c-b9c25af5f06e",
+      "name": "פתקית 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        180
+      ],
+      "parameters": {
+        "content": "### list: החזרת רשימה\n**Respond to Webhook** מחזיר `{ ok, records }`.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "95f36cc4-d8c4-5c82-81ed-6c3a344e7447",
+      "name": "פתקית 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        880
+      ],
+      "parameters": {
+        "content": "### create: שדות הרשומה\nמשאיר בפריט **רק** את השדות שעברו בדיקה, כדי שלא ייכתב שום דבר אחר.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "92f2e6b6-f621-54be-a11a-4be1d6761a78",
+      "name": "פתקית 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        880
+      ],
+      "parameters": {
+        "content": "### create: כתיבה לטבלה\nיוצר רשומה ב-Airtable.\n\n**3 ניסיונות**. בכשל עובר למסלול השגיאה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "44f664d4-028f-58cc-88d6-3ff5625eef99",
+      "name": "פתקית 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        880
+      ],
+      "parameters": {
+        "content": "### create: אישור יצירה\nמחזיר 201 עם מזהה הרשומה החדשה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "0ff2644f-c2de-5912-aade-0e5ce0868234",
+      "name": "פתקית 12",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        1580
+      ],
+      "parameters": {
+        "content": "### chat: שאלה לסוכן המנהל\n**Execute Workflow** מפעיל את **WF9** עם השאלה ומחכה לתשובה. כך יש סוכן אחד לטלגרם ולאפליקציה.\n\nבכשל עובר למסלול השגיאה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "7bd5bcb7-5c28-586f-b9db-73628f9c7312",
+      "name": "פתקית 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        1580
+      ],
+      "parameters": {
+        "content": "### chat: תשובת הצ׳אט\nמחזיר `{ ok, reply }`.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "7cf1d6c0-764e-59a0-93b3-e1e133cea0ce",
+      "name": "פתקית 14",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        -520
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: בקשה לא תקינה\nתשובת **400** עם הסיבה, כדי שהאפליקציה תציג אותה למשתמש. בלי התראה, כדי שבקשות זבל לא יציפו את המנהל.",
+        "width": 300,
+        "height": 300,
+        "color": 3
+      }
+    },
+    {
+      "id": "9e98e434-02df-5630-8080-58996d169c5e",
+      "name": "פתקית 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        2280
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: תשובה\nAirtable או WF9 נכשלו: האפליקציה מקבלת **502** והודעה ברורה, ולא נשארת לחכות.",
+        "width": 300,
+        "height": 240,
+        "color": 3
+      }
+    },
+    {
+      "id": "8d594822-7e7d-5747-8395-58473305f376",
+      "name": "פתקית 16",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3000,
+        2280
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם הפעולה, הטבלה והשגיאה.",
+        "width": 300,
+        "height": 240,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "בקשה מהאפליקציה": {
+      "main": [
+        [
+          {
+            "node": "קריאת הבקשה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "קריאת הבקשה": {
+      "main": [
+        [
+          {
+            "node": "בדיקת קלט",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "בדיקת קלט": {
+      "main": [
+        [
+          {
+            "node": "הבקשה תקינה?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הבקשה תקינה?": {
+      "main": [
+        [
+          {
+            "node": "לפי פעולה",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "בקשה לא תקינה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "לפי פעולה": {
+      "main": [
+        [
+          {
+            "node": "קריאת טבלה",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "שדות הרשומה",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "שאלה לסוכן המנהל",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "קריאת טבלה": {
+      "main": [
+        [
+          {
+            "node": "איסוף לרשימה",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "תשובת שגיאה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "איסוף לרשימה": {
+      "main": [
+        [
+          {
+            "node": "החזרת רשימה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "שדות הרשומה": {
+      "main": [
+        [
+          {
+            "node": "כתיבה לטבלה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "כתיבה לטבלה": {
+      "main": [
+        [
+          {
+            "node": "אישור יצירה",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "תשובת שגיאה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "שאלה לסוכן המנהל": {
+      "main": [
+        [
+          {
+            "node": "תשובת הצ׳אט",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "תשובת שגיאה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "תשובת שגיאה": {
+      "main": [
+        [
+          {
+            "node": "התראה למנהל",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "errorWorkflow": "aierpWFerror0001"
+  },
+  "tags": [
+    {
+      "id": "aierpTag00000001",
+      "name": "AI-ERP"
+    }
+  ]
+}

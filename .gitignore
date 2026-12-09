@@ -5,7 +5,7 @@
 !.gitignore
 !CLAUDE.md
 !README.md
-!ai-electronics-faq.md
+
 !dashboard.html
 
 !build/
@@ -25,3 +25,5 @@
 !app/**
 app/**/node_modules/
 app/**/.env*
+!docs/screenshots/
+!docs/screenshots/*.png
