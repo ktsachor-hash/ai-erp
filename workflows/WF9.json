@@ -88,7 +88,7 @@
             {
               "id": "f0",
               "name": "question",
-              "value": "={{ String($json.question ?? $json.message?.text ?? '').trim() || 'מה המצב?' }}",
+              "value": "={{ String($json.question ?? $json.message?.text ?? '').trim().slice(0, 1000) || 'מה המצב?' }}",
               "type": "string"
             },
             {
@@ -519,7 +519,7 @@
         180
       ],
       "parameters": {
-        "content": "### 3. השאלה\n**Edit Fields** מאחד את שתי הכניסות: טקסט השאלה, ומאיפה הגיעה (**telegram** או **app**).",
+        "content": "### 3. השאלה\n**Edit Fields** מאחד את שתי הכניסות: טקסט השאלה (עד 1,000 תווים), ומאיפה הגיעה (**telegram** או **app**).",
         "width": 300,
         "height": 300,
         "color": 7

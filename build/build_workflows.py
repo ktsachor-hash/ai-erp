@@ -527,16 +527,7 @@ def ingest(prefix_nodes, connections, store_x, collection, text_expr, chunk):
     connect(connections, "ai_textSplitter", "חיתוך לקטעים", "טעינת הטקסט")
 
 
-SUMMARY = """## תקציר מדיניות ההחזרות, הביטולים וההחזרים
-
-- מדיניות ההחזרות: בקנייה מרחוק (אתר, טלפון, מייל, בוט) אפשר לבטל בתוך 14 ימים מקבלת המוצר או מסמך פרטי העסקה, לפי המאוחר.
-- החזרה בגלל חרטה: דמי ביטול 5% ממחיר העסקה או 100 ש"ח, הנמוך מביניהם, והמשלוח החוזר על הלקוח. המוצר שלם, באריזה המקורית עם כל האביזרים.
-- פגם או אי-התאמה: החזר מלא, החלפה או תיקון, בלי דמי ביטול ובלי עלות משלוח. תקלה בתוך 48 שעות (DOA): החלפה מיידית, בכפוף למלאי.
-- החזר כספי: עד 14 ימי עסקים, לאמצעי התשלום המקורי.
-- לא ניתן להחזיר בחרטה: תוכנה ורישיונות שנפתחו, אוזניות In-Ear שנפתחו, כרטיסי מתנה, מוצרים בהתאמה אישית, מתכלים שנפתחו.
-- אזרח ותיק, אדם עם מוגבלות ועולה חדש: עד 4 חודשים, אם העסקה כללה שיחה, בהצגת תעודה.
-
-"""
+SUMMARY = (Path(__file__).resolve().parent.parent / "docs" / "policy-summary.md").read_text(encoding="utf-8")
 
 
 def wf6():
@@ -732,7 +723,8 @@ def wf9():
         is_true("בעל העסק?", (340, 0), "={{ String($json.message?.chat?.id ?? '') === '" + OWNER_CHAT + "' }}"),
         node("שאלה מהאפליקציה", "n8n-nodes-base.executeWorkflowTrigger", 1.1, (340, 640), {"inputSource": "passthrough"}),
         fields("השאלה", (680, 0), [
-            ("question", "={{ String($json.question ?? $json.message?.text ?? '').trim() || 'מה המצב?' }}", "string"),
+            ("question", "={{ String($json.question ?? $json.message?.text ?? '').trim().slice(0, 1000) || 'מה המצב?' }}",
+             "string"),
             ("source", "={{ $json.message?.chat ? 'telegram' : 'app' }}", "string"),
         ]),
         node("חשבוניות אחרונות", "n8n-nodes-base.airtable", 2.1, (1020, 0),
@@ -776,8 +768,8 @@ def wf9():
                    "**בלי תשובה**, כדי לא לחשוף נתונים.", "פתקית 2"),
         at(340, 640, "### שאלה מהאפליקציה\n**Execute Workflow Trigger**: הכניסה השנייה. WF13 שולח לכאן את השאלה "
                      "מהצ׳אט באפליקציה (אחרי אימות הסוד שם).", "פתקית 3", 5, 220),
-        at(680, 0, "### 3. השאלה\n**Edit Fields** מאחד את שתי הכניסות: טקסט השאלה, ומאיפה הגיעה "
-                   "(**telegram** או **app**).", "פתקית 4"),
+        at(680, 0, "### 3. השאלה\n**Edit Fields** מאחד את שתי הכניסות: טקסט השאלה (עד 1,000 תווים), ומאיפה "
+                   "הגיעה (**telegram** או **app**).", "פתקית 4"),
         at(1020, 0, "### 4. חשבוניות אחרונות\nשולף מ-Airtable את **100 החשבוניות האחרונות** (לפי Created).\n\n"
                     "**3 ניסיונות** בכשל. גם כשאין חשבוניות התהליך ממשיך, והמספרים יהיו 0.", "פתקית 5"),
         at(1360, 0, "### 5. נתונים לכל חשבונית\n**Edit Fields** מסמן לכל חשבונית לאיזה סכום היא שייכת "
@@ -824,7 +816,16 @@ EMAIL = "/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/"
 
 
 def text_js(key, lower=False):
-    return f"String({P}.{key} ?? '').trim()" + (".toLowerCase()" if lower else "")
+    """Text or number only: an object or array becomes '' and fails the checks."""
+    v = f"{P}.{key}"
+    return (f"(['string', 'number'].includes(typeof {v}) ? String({v}) : '').trim()"
+            + (".toLowerCase()" if lower else ""))
+
+
+def num_js(key):
+    """A number, or text that is a number. Anything else (true, [5], '') is NaN."""
+    v = f"{P}.{key}"
+    return f"(typeof {v} === 'number' || (typeof {v} === 'string' && {v}.trim() !== '') ? Number({v}) : NaN)"
 
 
 def between(key, low, high):
@@ -833,9 +834,9 @@ def between(key, low, high):
 
 # table -> ([(field, value)], [(check, error)]). Only these fields are ever written.
 CREATE = {
-    "Invoices": ([("CustomerId", text_js("CustomerId") + ".toUpperCase()"), ("Amount", f"Number({P}.Amount)")],
+    "Invoices": ([("CustomerId", text_js("CustomerId") + ".toUpperCase()"), ("Amount", num_js("Amount"))],
                  [(f"{CUST}.test({text_js('CustomerId')}.toUpperCase())", "מזהה לקוח בפורמט CUST-0001"),
-                  (f"Number({P}.Amount) > 0 && Number({P}.Amount) <= 1000000", "סכום בין 0 ל-1,000,000")]),
+                  (f"{num_js('Amount')} > 0 && {num_js('Amount')} <= 1000000", "סכום בין 0 ל-1,000,000")]),
     "Leads": ([("Name", text_js("Name")), ("Email", text_js("Email", True)), ("Company", text_js("Company"))],
               [(between("Name", 2, 100), "שם באורך 2 עד 100 תווים"),
                (f"{EMAIL}.test({text_js('Email', True)}) && {text_js('Email')}.length <= 120", "כתובת מייל תקינה"),
@@ -849,13 +850,13 @@ CREATE = {
                    (f"/^[0-9+\\- ]{{0,20}}$/.test({text_js('Phone')})", "טלפון: ספרות, רווח, + או - בלבד")]),
     "Orders": ([("OrderNumber", text_js("OrderNumber") + ".toUpperCase()"),
                 ("CustomerId", text_js("CustomerId") + ".toUpperCase()"), ("Product", text_js("Product")),
-                ("Quantity", f"Number({P}.Quantity)"), ("Total", f"Number({P}.Total)"), ("Status", "'New'")],
+                ("Quantity", num_js("Quantity")), ("Total", num_js("Total")), ("Status", "'New'")],
                [(f"/^ORD-\\d{{4,6}}$/.test({text_js('OrderNumber')}.toUpperCase())", "מספר הזמנה בפורמט ORD-0001"),
                 (f"{CUST}.test({text_js('CustomerId')}.toUpperCase())", "מזהה לקוח בפורמט CUST-0001"),
                 (between("Product", 1, 100), "שם מוצר עד 100 תווים"),
-                (f"Number.isInteger(Number({P}.Quantity)) && Number({P}.Quantity) >= 1 && Number({P}.Quantity) <= 1000",
+                (f"Number.isInteger({num_js('Quantity')}) && {num_js('Quantity')} >= 1 && {num_js('Quantity')} <= 1000",
                  "כמות: מספר שלם בין 1 ל-1,000"),
-                (f"Number({P}.Total) > 0 && Number({P}.Total) <= 1000000", "סכום בין 0 ל-1,000,000")]),
+                (f"{num_js('Total')} > 0 && {num_js('Total')} <= 1000000", "סכום בין 0 ל-1,000,000")]),
     "Tasks": ([("Title", text_js("Title")), ("Status", "'Open'")],
               [(between("Title", 2, 200), "כותרת באורך 2 עד 200 תווים")]),
 }
@@ -878,9 +879,25 @@ def wf13():
              f" : !({tables})[$json.action].includes($json.table) ? 'הטבלה לא מותרת בפעולה הזו'"
              " : $json.action === 'list' ? ''"
              " : (" + js_obj([(t, f"({check_chain(ch)})") for t, (_, ch) in CREATE.items()]) + ")[$json.table] }}")
-    req = "$('קריאת הבקשה').first().json"
-    table = rid("={{ " + req + ".table }}")
+    checked = "$('בדיקת קלט').first().json"
+    api_url = "=https://api.airtable.com/v0/" + BASE + "/{{ encodeURIComponent(" + checked + ".table) }}"
     on_error = {**RETRY, "onError": "continueErrorOutput"}
+    # the newest 100 first; Products and Tasks have no Created field, so they sort by name
+    sort_field = "={{ ({ Products: 'Name', Tasks: 'Title' })[" + checked + ".table] ?? 'Created' }}"
+    sort_dir = "={{ ['Products', 'Tasks'].includes(" + checked + ".table) ? 'asc' : 'desc' }}"
+    # Customers and Orders get their id from the app, so make sure it is not taken. Ids passed a regex: safe in a formula.
+    taken = ("={{ ({ Customers: \"{CustomerId}='\" + " + checked + ".fields.CustomerId + \"'\", "
+             "Orders: \"{OrderNumber}='\" + " + checked + ".fields.OrderNumber + \"'\" })[" + checked + ".table]"
+             " ?? 'FALSE()' }}")
+
+    def airtable_api(name, pos, method, query=None, body=None):
+        params = {"method": method, "url": api_url, "authentication": "predefinedCredentialType",
+                  "nodeCredentialType": "airtableTokenApi", "options": {}}
+        if query:
+            params.update(sendQuery=True, queryParameters={"parameters": [{"name": k, "value": v} for k, v in query]})
+        if body:
+            params.update(sendBody=True, specifyBody="json", jsonBody=body)
+        return node(name, "n8n-nodes-base.httpRequest", 4.2, pos, params, AIRTABLE, **on_error)
 
     def respond(name, pos, body, code=200):
         return node(name, "n8n-nodes-base.respondToWebhook", 1.1, pos,
@@ -899,7 +916,7 @@ def wf13():
         fields("קריאת הבקשה", (340, 0), [
             ("action", "={{ String($json.body?.action ?? '').trim() }}", "string"),
             ("table", "={{ String($json.body?.table ?? '').trim() }}", "string"),
-            ("message", "={{ String($json.body?.message ?? '').trim() }}", "string"),
+            ("message", "={{ typeof $json.body?.message === 'string' ? $json.body.message.trim() : '' }}", "string"),
             ("payload", "={{ $json.body?.payload && typeof $json.body.payload === 'object' && "
                         "!Array.isArray($json.body.payload) ? $json.body.payload : {} }}", "object"),
         ]),
@@ -914,33 +931,32 @@ def wf13():
         node("לפי פעולה", "n8n-nodes-base.switch", 3.2, (1360, 0),
              {"rules": {"values": [rule("list"), rule("create"), rule("chat")]}, "options": {}}),
         # list
-        node("קריאת טבלה", "n8n-nodes-base.airtable", 2.1, (1700, 0),
-             {"operation": "search", "base": rid(BASE), "table": table, "returnAll": False, "limit": 100,
-              "options": {}}, AIRTABLE, alwaysOutputData=True, **on_error),
-        node("איסוף לרשימה", "n8n-nodes-base.aggregate", 1, (2040, 0),
-             {"aggregate": "aggregateAllItemData", "destinationFieldName": "records", "options": {}}),
-        respond("החזרת רשימה", (2380, 0), "={{ { ok: true, records: $json.records.filter(r => r.id) } }}"),
+        airtable_api("קריאת טבלה", (1700, 0), "GET",
+                     query=[("maxRecords", "100"), ("sort[0][field]", sort_field), ("sort[0][direction]", sort_dir)]),
+        respond("החזרת רשימה", (2040, 0),
+                "={{ { ok: true, records: ($json.records ?? []).map(r => Object.assign({ id: r.id }, r.fields)) } }}"),
         # create
-        node("שדות הרשומה", "n8n-nodes-base.set", 3.4, (1700, 700),
-             {"mode": "raw", "jsonOutput": "={{ JSON.stringify($json.fields) }}", "options": {}}),
-        node("כתיבה לטבלה", "n8n-nodes-base.airtable", 2.1, (2040, 700),
-             {"operation": "create", "base": rid(BASE), "table": table,
-              "columns": {"mappingMode": "autoMapInputData", "value": {}, "matchingColumns": [], "schema": []},
-              "options": {"typecast": True}}, AIRTABLE, **on_error),
-        respond("אישור יצירה", (2380, 700), "={{ { ok: true, id: $json.id } }}", 201),
+        airtable_api("בדיקת כפילות", (1700, 700), "GET", query=[("maxRecords", "1"), ("filterByFormula", taken)]),
+        is_true("המזהה פנוי?", (2040, 700), "={{ ($json.records ?? []).length === 0 }}"),
+        airtable_api("כתיבה לטבלה", (2380, 700), "POST",
+                     body="={{ JSON.stringify({ fields: " + checked + ".fields, typecast: true }) }}"),
+        respond("אישור יצירה", (2720, 700), "={{ { ok: true, id: $json.id } }}", 201),
+        respond("מזהה תפוס", (2380, 1060),
+                "={{ { ok: false, error: 'המזהה כבר קיים. לרענן את הרשימה ולנסות שוב.' } }}", 409),
         # chat
-        node("שאלה לסוכן המנהל", "n8n-nodes-base.executeWorkflow", 1.2, (1700, 1400),
+        node("שאלה לסוכן המנהל", "n8n-nodes-base.executeWorkflow", 1.2, (1700, 1500),
              {"workflowId": rid(WF9_ID),
               "workflowInputs": {"mappingMode": "defineBelow", "value": {}, "matchingColumns": [], "schema": [],
                                  "attemptToConvertTypes": False, "convertFieldsToString": True},
               "options": {"waitForSubWorkflow": True}}, onError="continueErrorOutput"),
-        respond("תשובת הצ׳אט", (2040, 1400), "={{ { ok: true, reply: $json.reply } }}"),
+        respond("תשובת הצ׳אט", (2040, 1500),
+                "={{ { ok: true, reply: String($json.reply ?? '').trim() || 'לא התקבלה תשובה מהסוכן. נסו שוב.' } }}"),
         # errors
         respond("בקשה לא תקינה", (1360, -700), "={{ { ok: false, error: $json.error } }}", 400),
-        respond("תשובת שגיאה", (2720, 2100),
+        respond("תשובת שגיאה", (2720, 2200),
                 "={{ { ok: false, error: 'השירות לא זמין כרגע. נסו שוב בעוד דקה.' } }}", 502),
-        telegram("התראה למנהל", (3060, 2100),
-                 "=⚠️ האפליקציה קיבלה שגיאה (WF13)\nפעולה: {{ " + req + ".action }} {{ " + req + ".table }}\n"
+        telegram("התראה למנהל", (3060, 2200),
+                 "=⚠️ האפליקציה קיבלה שגיאה (WF13)\nפעולה: {{ " + checked + ".action }} {{ " + checked + ".table }}\n"
                  "שגיאה: {{ String($json.error?.message ?? $json.error ?? 'לא ידועה').slice(0, 300) }}"),
         sticky("הסבר כללי", (-60, -360),
                "## WF13 — שער האפליקציה (Webhook)\n**מה עושה:** כל קריאה וכתיבה של אפליקציית הניהול עוברת כאן. "
@@ -949,7 +965,7 @@ def wf13():
                "ובדיקת קלט. מפתח Airtable לא יוצא מ-n8n.\n\n**מה צריך:** Airtable, credential מסוג Header Auth, "
                "WF9 מפורסם, בוט המנהל.", 760, 330, 4),
         sticky("פתקית הרשאות", (760, -360),
-               "### הרשימה הסגורה\n- **list**: Invoices, Leads, Products, Tasks, Customers, Orders (עד 100 רשומות)\n"
+               "### הרשימה הסגורה\n- **list**: Invoices, Leads, Products, Tasks, Customers, Orders (100 החדשות)\n"
                "- **create**: Invoices, Leads, Customers, Orders, Tasks\n- **chat**: הודעה עד 500 תווים\n\n"
                "אין עדכון ואין מחיקה. יצירה ב-Invoices וב-Leads מפעילה את **WF1** ו-**WF3** "
                "(הטריגרים שלהם רואים רשומה חדשה).", 420, 330, 5),
@@ -959,31 +975,38 @@ def wf13():
         at(340, 0, "### 2. קריאת הבקשה\n**Edit Fields** שולף action, table, message ו-payload מגוף הבקשה, "
                    "ומנקה רווחים. payload שאינו אובייקט הופך לריק.", "פתקית 2", 7, 340),
         at(680, 0, "### 3. בדיקת קלט\n**Edit Fields** (בלי קוד):\n- **error**: הסיבה לדחייה, או ריק אם הכול "
-                   "תקין\n- **fields**: רק השדות המותרים לטבלה, אחרי ניקוי\n\nשדה שלא ברשימה פשוט לא נכתב.",
-           "פתקית 3", 7, 340),
+                   "תקין\n- **fields**: רק השדות המותרים לטבלה, אחרי ניקוי\n\nשדה שלא ברשימה לא נכתב. "
+                   "אובייקט במקום טקסט או מספר נדחה.", "פתקית 3", 7, 340),
         at(1020, 0, "### 4. הבקשה תקינה?\n**IF**: אם error ריק ממשיכים. אחרת **טיפול בשגיאה**: תשובת 400 "
                     "עם הסיבה בעברית.", "פתקית 4", 7, 340),
         at(1360, 0, "### 5. לפי פעולה\n**Switch** שולח לאחד משלושה מסלולים: **list**, **create**, **chat**.",
            "פתקית 5", 7, 340),
-        at(1700, 0, "### list: קריאת טבלה\nשולף עד **100 רשומות** מהטבלה שאושרה.\n\n**3 ניסיונות**. "
-                    "בכשל עובר למסלול השגיאה.", "פתקית 6", 7, 340),
-        at(2040, 0, "### list: איסוף לרשימה\n**Aggregate** מאחד את כל הרשומות לשדה **records**.", "פתקית 7", 7, 340),
-        at(2380, 0, "### list: החזרת רשימה\n**Respond to Webhook** מחזיר `{ ok, records }`.", "פתקית 8", 7, 340),
-        at(1700, 700, "### create: שדות הרשומה\nמשאיר בפריט **רק** את השדות שעברו בדיקה, כדי שלא ייכתב "
-                      "שום דבר אחר.", "פתקית 9", 7, 340),
-        at(2040, 700, "### create: כתיבה לטבלה\nיוצר רשומה ב-Airtable.\n\n**3 ניסיונות**. בכשל עובר למסלול "
-                      "השגיאה.", "פתקית 10", 7, 340),
-        at(2380, 700, "### create: אישור יצירה\nמחזיר 201 עם מזהה הרשומה החדשה.", "פתקית 11", 7, 340),
-        at(1700, 1400, "### chat: שאלה לסוכן המנהל\n**Execute Workflow** מפעיל את **WF9** עם השאלה ומחכה "
+        at(1700, 0, "### list: קריאת טבלה\n**HTTP Request** ל-Airtable API (עם ה-credential של Airtable): "
+                    "**100 הרשומות החדשות** (לפי Created; מוצרים ומשימות לפי שם).\n\nתמיד חוזרת תשובה אחת, "
+                    "גם כשהטבלה ריקה. **3 ניסיונות**, ובכשל מסלול השגיאה.", "פתקית 6", 7, 340),
+        at(2040, 0, "### list: החזרת רשימה\n**Respond to Webhook** מחזיר `{ ok, records }`, כל רשומה עם id "
+                    "והשדות שלה.", "פתקית 7", 7, 340),
+        at(1700, 700, "### create: בדיקת כפילות\nללקוח ולהזמנה האפליקציה מציעה מזהה (CUST-0001, ORD-0001). "
+                      "כאן מוודאים שהוא **לא קיים כבר**. בטבלאות אחרות החיפוש ריק.\n\n**3 ניסיונות**.",
+           "פתקית 8", 7, 340),
+        at(2040, 700, "### create: המזהה פנוי?\n**IF**: אין רשומה עם המזהה, ממשיכים. אחרת **409** "
+                      "(שתי לשוניות שיצרו לקוח באותו זמן).", "פתקית 9", 7, 340),
+        at(2380, 700, "### create: כתיבה לטבלה\n**HTTP Request** שיוצר רשומה רק עם השדות שעברו בדיקה.\n\n"
+                      "**3 ניסיונות**. בכשל עובר למסלול השגיאה.", "פתקית 10", 7, 260),
+        at(2720, 700, "### create: אישור יצירה\nמחזיר 201 עם מזהה הרשומה החדשה.", "פתקית 11", 7, 340),
+        at(2380, 1060, "### טיפול בשגיאה: מזהה תפוס\nתשובת **409**. האפליקציה מציגה את ההודעה, ורענון "
+                       "ייתן מזהה חדש.", "פתקית 12", 3, 200),
+        at(1700, 1500, "### chat: שאלה לסוכן המנהל\n**Execute Workflow** מפעיל את **WF9** עם השאלה ומחכה "
                        "לתשובה. כך יש סוכן אחד לטלגרם ולאפליקציה.\n\nבכשל עובר למסלול השגיאה.",
-           "פתקית 12", 7, 340),
-        at(2040, 1400, "### chat: תשובת הצ׳אט\nמחזיר `{ ok, reply }`.", "פתקית 13", 7, 340),
+           "פתקית 13", 7, 340),
+        at(2040, 1500, "### chat: תשובת הצ׳אט\nמחזיר `{ ok, reply }`. אם WF9 לא החזיר טקסט, יש הודעה ברורה "
+                       "במקום תשובה ריקה.", "פתקית 14", 7, 340),
         at(1360, -700, "### טיפול בשגיאה: בקשה לא תקינה\nתשובת **400** עם הסיבה, כדי שהאפליקציה תציג אותה "
-                       "למשתמש. בלי התראה, כדי שבקשות זבל לא יציפו את המנהל.", "פתקית 14", 3, 300),
-        at(2720, 2100, "### טיפול בשגיאה: תשובה\nAirtable או WF9 נכשלו: האפליקציה מקבלת **502** והודעה "
-                       "ברורה, ולא נשארת לחכות.", "פתקית 15", 3, 240),
-        at(3060, 2100, "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם הפעולה, הטבלה והשגיאה.",
-           "פתקית 16", 3, 240),
+                       "למשתמש. בלי התראה, כדי שבקשות זבל לא יציפו את המנהל.", "פתקית 15", 3, 300),
+        at(2720, 2200, "### טיפול בשגיאה: תשובה\nAirtable או WF9 נכשלו: האפליקציה מקבלת **502** והודעה "
+                       "ברורה, ולא נשארת לחכות.", "פתקית 16", 3, 240),
+        at(3060, 2200, "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם הפעולה, הטבלה והשגיאה.",
+           "פתקית 17", 3, 240),
     ]
     c = {}
     chain = ["בקשה מהאפליקציה", "קריאת הבקשה", "בדיקת קלט", "הבקשה תקינה?", "לפי פעולה"]
@@ -991,18 +1014,18 @@ def wf13():
         link(c, a, b)
     link(c, "הבקשה תקינה?", "בקשה לא תקינה", 1)
     link(c, "לפי פעולה", "קריאת טבלה", 0)
-    link(c, "לפי פעולה", "שדות הרשומה", 1)
+    link(c, "לפי פעולה", "בדיקת כפילות", 1)
     link(c, "לפי פעולה", "שאלה לסוכן המנהל", 2)
-    link(c, "קריאת טבלה", "איסוף לרשימה")
-    link(c, "איסוף לרשימה", "החזרת רשימה")
-    link(c, "שדות הרשומה", "כתיבה לטבלה")
+    link(c, "קריאת טבלה", "החזרת רשימה")
+    link(c, "בדיקת כפילות", "המזהה פנוי?")
+    link(c, "המזהה פנוי?", "כתיבה לטבלה", 0)
+    link(c, "המזהה פנוי?", "מזהה תפוס", 1)
     link(c, "כתיבה לטבלה", "אישור יצירה")
     link(c, "שאלה לסוכן המנהל", "תשובת הצ׳אט")
-    for risky in ("קריאת טבלה", "כתיבה לטבלה", "שאלה לסוכן המנהל"):
+    for risky in ("קריאת טבלה", "בדיקת כפילות", "כתיבה לטבלה", "שאלה לסוכן המנהל"):
         link(c, risky, "תשובת שגיאה", 1)
     link(c, "תשובת שגיאה", "התראה למנהל")
     return workflow("aierpWF130000001", "WF13 — שער האפליקציה (Webhook)", nodes, c)
-
 
 if __name__ == "__main__":
     # workflows/ keeps placeholders (safe to commit); build/out/ gets real values from build/local.json, for import.

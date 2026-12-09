@@ -15,6 +15,9 @@ for question in sys.argv[2:]:
     trigger.update(type="n8n-nodes-base.set", typeVersion=3.4, parameters={
         "mode": "raw", "options": {},
         "jsonOutput": json.dumps({"message": {"text": question, "chat": {"id": owner}}}, ensure_ascii=False)})
+    for other in [n for n in wf["nodes"] if n["type"].endswith("executeWorkflowTrigger")]:  # WF9's app entry
+        wf["nodes"].remove(other)
+        wf["connections"].pop(other["name"], None)
     wf["nodes"].append({"id": "start", "name": "Start", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1,
                         "position": [-300, 0], "parameters": {}})
     wf["connections"]["Start"] = {"main": [[{"node": trigger["name"], "type": "main", "index": 0}]]}
@@ -28,9 +31,9 @@ for question in sys.argv[2:]:
             if r.get("error"):
                 line += "  ERROR " + str(r["error"].get("message"))[:300] + " | " + str(r["error"].get("description"))[:300]
             print(line)
-            if name == "סוכן שירות לקוחות":
+            if name in ("סוכן שירות לקוחות", "התשובה"):  # WF5, WF9
                 for items in r.get("data", {}).get("main", []):
                     for item in items or []:
-                        print("  ", item["json"].get("output") or json.dumps(item["json"], ensure_ascii=False)[:400])
+                        print("  ", item["json"].get("output") or item["json"].get("reply") or json.dumps(item["json"], ensure_ascii=False)[:400])
     if result.get("error"):
         print("WORKFLOW ERROR", result["error"].get("message"))
