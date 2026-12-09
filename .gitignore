@@ -1,0 +1,27 @@
+# Whitelist: everything is ignored unless listed here.
+# The folder also holds lesson recordings (classmates' faces) and private values.
+*
+
+!.gitignore
+!CLAUDE.md
+!README.md
+!ai-electronics-faq.md
+!dashboard.html
+
+!build/
+!build/*.py
+!build/local.example.json
+
+!workflows/
+!workflows/*.json
+
+!templates/
+!templates/*.html
+
+!docs/
+!docs/*.md
+
+!app/
+!app/**
+app/**/node_modules/
+app/**/.env*

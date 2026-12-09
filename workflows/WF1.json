@@ -1,0 +1,641 @@
+{
+  "id": "aierpWF100000001",
+  "name": "WF1 — אימות חשבונית והכנסה לתור",
+  "active": false,
+  "nodes": [
+    {
+      "id": "09ca6285-f510-5f17-b50d-e8828a425d2b",
+      "name": "חשבונית חדשה",
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "tableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tblL1tMaEgYd06D7V"
+        },
+        "triggerField": "Created",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "id": "4968e30e-fbd9-50bf-a669-169f0a7e6c3f",
+      "name": "חישוב מע״מ ובדיקה",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "recordId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "CustomerId",
+              "value": "={{ ($json.fields ?? $json).CustomerId ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "Amount",
+              "value": "={{ Number(($json.fields ?? $json).Amount ?? 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "f3",
+              "name": "VatAmount",
+              "value": "={{ Math.round(Number(($json.fields ?? $json).Amount ?? 0) * (DateTime.fromISO($json.createdTime ?? ($json.fields ?? $json).Created) < DateTime.fromISO('2025-01-01') ? 0.17 : 0.18) * 100) / 100 }}",
+              "type": "number"
+            },
+            {
+              "id": "f4",
+              "name": "Total",
+              "value": "={{ Math.round(Number(($json.fields ?? $json).Amount ?? 0) * (1 + (DateTime.fromISO($json.createdTime ?? ($json.fields ?? $json).Created) < DateTime.fromISO('2025-01-01') ? 0.17 : 0.18)) * 100) / 100 }}",
+              "type": "number"
+            },
+            {
+              "id": "f5",
+              "name": "ExistingNumber",
+              "value": "={{ ($json.fields ?? $json).InvoiceNumber ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "IsValid",
+              "value": "={{ Number(($json.fields ?? $json).Amount ?? 0) > 0 && String(($json.fields ?? $json).CustomerId ?? '').trim() !== '' }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "eb0b0c3d-62e3-589b-a37a-0d5a25da6c63",
+      "name": "הנתונים תקינים?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.IsValid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "61f1a638-51fc-5eb6-b35c-0047d1a3be51",
+      "name": "מספר אחרון",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tblL1tMaEgYd06D7V"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "options": {},
+        "sort": {
+          "property": [
+            {
+              "field": "InvoiceNumber",
+              "direction": "desc"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "04807244-3570-54bd-b645-d928096313ac",
+      "name": "מספר עוקב",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "recordId",
+              "value": "={{ $('חישוב מע״מ ובדיקה').item.json.recordId }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "InvoiceNumber",
+              "value": "={{ $('חישוב מע״מ ובדיקה').item.json.ExistingNumber || 'INV-' + String((parseInt(String(($json.fields ?? $json).InvoiceNumber ?? '').replace(/\\D/g, ''), 10) || 0) + 1 + $itemIndex).padStart(6, '0') }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "VatAmount",
+              "value": "={{ $('חישוב מע״מ ובדיקה').item.json.VatAmount }}",
+              "type": "number"
+            },
+            {
+              "id": "f3",
+              "name": "Total",
+              "value": "={{ $('חישוב מע״מ ובדיקה').item.json.Total }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e3e5783e-1351-532e-b073-3047c1a4f0b6",
+      "name": "כניסה לתור הפקה",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1700,
+        0
+      ],
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tblL1tMaEgYd06D7V"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.recordId }}",
+            "InvoiceNumber": "={{ $json.InvoiceNumber }}",
+            "VatAmount": "={{ $json.VatAmount }}",
+            "Total": "={{ $json.Total }}",
+            "Status": "Queued"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "InvoiceNumber",
+              "displayName": "InvoiceNumber",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "VatAmount",
+              "displayName": "VatAmount",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "Total",
+              "displayName": "Total",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "87c1cb6f-3261-584f-96e2-de49823f8128",
+      "name": "סימון כשגויה",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1020,
+        640
+      ],
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tblL1tMaEgYd06D7V"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.recordId }}",
+            "Status": "Invalid"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "19afe7bd-4f50-5b0a-8c06-0381903d71b3",
+      "name": "התראה: חשבונית שגויה",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        640
+      ],
+      "parameters": {
+        "chatId": "OWNER_CHAT_ID",
+        "text": "=⚠️ חשבונית נדחתה: חסר לקוח או שהסכום אינו חיובי.\nלקוח: {{ $('חישוב מע״מ ובדיקה').item.json.CustomerId || '(חסר)' }}\nסכום: {{ $('חישוב מע״מ ובדיקה').item.json.Amount }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "lrFVaVSLt8r1z5wx",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "745da530-f6ee-59f6-a529-47e9d22b11df",
+      "name": "הסבר כללי",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ],
+      "parameters": {
+        "content": "## WF1 — אימות חשבונית והכנסה לתור\n**מה עושה:** כל חשבונית חדשה בטבלת Invoices נבדקת, מקבלת מע״מ, סה״כ ומספר עוקב, ונכנסת לתור ההפקה (Status = Queued). WF8 ממשיך משם.\n\n**מה צריך:** Airtable (בסיס AI-ERP), בוט המנהל בטלגרם.\n\n**חשוב:** את הרשומה יוצרים עם CustomerId ו-Amount מלאים (טופס/אפליקציה). שורה ריקה תסומן כשגויה.",
+        "width": 760,
+        "height": 290,
+        "color": 4
+      }
+    },
+    {
+      "id": "9b213448-a87a-5ede-8c14-9b3fadc74f26",
+      "name": "פתקית 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        180
+      ],
+      "parameters": {
+        "content": "### 1. חשבונית חדשה\n**Airtable Trigger** בודק כל דקה אם נוספה רשומה לטבלת Invoices, לפי השדה **Created**.\n\nכל רשומה חדשה ממשיכה הלאה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "35f4e10d-8ab1-59d5-bc3f-dbe245372a7a",
+      "name": "פתקית 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        180
+      ],
+      "parameters": {
+        "content": "### 2. חישוב מע״מ ובדיקה\n**Edit Fields** (בלי קוד):\n- מע״מ **18%** (17% לפני 01/01/2025)\n- VatAmount ו-Total מעוגלים לאגורות\n- **IsValid**: יש לקוח והסכום גדול מ-0\n\nשינוי שיעור המע״מ נעשה כאן.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "484b1f6b-7126-5d3e-9572-58f90b935329",
+      "name": "פתקית 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        180
+      ],
+      "parameters": {
+        "content": "### 3. הנתונים תקינים?\n**IF** מפצל את הדרך:\n- **true** (למעלה): ממשיכים למספור\n- **false** (למטה): טיפול בשגיאה",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bb629615-44ea-5bf9-91a3-28169403815b",
+      "name": "פתקית 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        180
+      ],
+      "parameters": {
+        "content": "### 4. מספר אחרון\nמחפש ב-Airtable את מספר החשבונית **הגבוה ביותר** (מיון יורד, תוצאה אחת).\n\n**3 ניסיונות** אם Airtable לא עונה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bc1ed490-d511-5642-aaf6-0f6f7321b97c",
+      "name": "פתקית 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        180
+      ],
+      "parameters": {
+        "content": "### 5. מספר עוקב\nמוסיף 1 למספר האחרון, בפורמט **INV-000001**. אם נקלטו כמה חשבוניות יחד, כל אחת מקבלת מספר משלה.\n\nמספר שכבר הוזן ידנית נשמר.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "8672f00b-ec54-5313-a706-437b171d568d",
+      "name": "פתקית 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        180
+      ],
+      "parameters": {
+        "content": "### 6. כניסה לתור הפקה\nמעדכן את הרשומה: מספר, מע״מ, סה״כ ו-**Status = Queued**.\n\n**3 ניסיונות** אם העדכון נכשל.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "d2c9de78-6660-5cf6-9479-50e9c2338f1b",
+      "name": "פתקית 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        820
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: סימון כשגויה\nחשבונית לא תקינה מקבלת **Status = Invalid** ולא תופק.",
+        "width": 300,
+        "height": 220,
+        "color": 3
+      }
+    },
+    {
+      "id": "7761a51b-9dca-5c10-8134-aca8ebd522fd",
+      "name": "פתקית 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        820
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם הסיבה, כדי לתקן וליצור את החשבונית מחדש.",
+        "width": 300,
+        "height": 220,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "חשבונית חדשה": {
+      "main": [
+        [
+          {
+            "node": "חישוב מע״מ ובדיקה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "חישוב מע״מ ובדיקה": {
+      "main": [
+        [
+          {
+            "node": "הנתונים תקינים?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הנתונים תקינים?": {
+      "main": [
+        [
+          {
+            "node": "מספר אחרון",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "סימון כשגויה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "מספר אחרון": {
+      "main": [
+        [
+          {
+            "node": "מספר עוקב",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "מספר עוקב": {
+      "main": [
+        [
+          {
+            "node": "כניסה לתור הפקה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "סימון כשגויה": {
+      "main": [
+        [
+          {
+            "node": "התראה: חשבונית שגויה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "errorWorkflow": "aierpWFerror0001"
+  },
+  "tags": [
+    {
+      "id": "aierpTag00000001",
+      "name": "AI-ERP"
+    }
+  ]
+}

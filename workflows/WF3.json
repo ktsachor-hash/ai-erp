@@ -1,0 +1,515 @@
+{
+  "id": "aierpWF300000001",
+  "name": "WF3 — קליטת ליד וסינון כפילויות",
+  "active": false,
+  "nodes": [
+    {
+      "id": "bacd639e-e0c3-5ccd-ad98-6e7f1302c3d0",
+      "name": "ליד חדש",
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "tableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tbl4V9URKy0FMUZ89"
+        },
+        "triggerField": "Created",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "id": "1beb4309-5c0e-589a-9b87-e5268849b0d2",
+      "name": "ניקוי ובדיקה",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "recordId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "Name",
+              "value": "={{ String(($json.fields ?? $json).Name ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "Email",
+              "value": "={{ String(($json.fields ?? $json).Email ?? '').trim().toLowerCase().replace(/['\"\\\\]/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "IsValid",
+              "value": "={{ /^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/.test(String(($json.fields ?? $json).Email ?? '').trim().toLowerCase().replace(/['\"\\\\]/g, '')) }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "627655b2-60a7-5a69-bb07-c45fd5c272d0",
+      "name": "הליד הראשון עם המייל",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tbl4V9URKy0FMUZ89"
+        },
+        "filterByFormula": "=LOWER(TRIM({Email}))='{{ $json.Email }}'",
+        "options": {},
+        "returnAll": false,
+        "limit": 1,
+        "sort": {
+          "property": [
+            {
+              "field": "Created",
+              "direction": "asc"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e132bbd8-baa1-55fe-9e48-8da12a571928",
+      "name": "קביעת סטטוס",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "recordId",
+              "value": "={{ $('ניקוי ובדיקה').item.json.recordId }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "Name",
+              "value": "={{ $('ניקוי ובדיקה').item.json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "Email",
+              "value": "={{ $('ניקוי ובדיקה').item.json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "Status",
+              "value": "={{ !$('ניקוי ובדיקה').item.json.IsValid ? 'Invalid' : ($json.id && $json.id !== $('ניקוי ובדיקה').item.json.recordId ? 'Duplicate' : 'New') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "809a408d-1f72-5c70-b6f7-9742ede7fdc0",
+      "name": "עדכון הליד",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tbl4V9URKy0FMUZ89"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.recordId }}",
+            "Email": "={{ $json.Email }}",
+            "Status": "={{ $json.Status }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "fd88803c-0ae4-52ab-a091-71dc9928a90b",
+      "name": "נדרש טיפול?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1700,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('קביעת סטטוס').item.json.Status !== 'New' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5ed39d4e-fd40-5b2b-aa85-660703c439b9",
+      "name": "התראה: ליד לא נקלט",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2040,
+        0
+      ],
+      "parameters": {
+        "chatId": "OWNER_CHAT_ID",
+        "text": "=⚠️ ליד לא נקלט כחדש ({{ $('קביעת סטטוס').item.json.Status }})\nשם: {{ $('קביעת סטטוס').item.json.Name }}\nמייל: {{ $('קביעת סטטוס').item.json.Email || '(חסר)' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "lrFVaVSLt8r1z5wx",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "745da530-f6ee-59f6-a529-47e9d22b11df",
+      "name": "הסבר כללי",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ],
+      "parameters": {
+        "content": "## WF3 — קליטת ליד וסינון כפילויות\n**מה עושה:** כל ליד חדש נבדק: המייל מנוקה, כפילות מזוהה, והליד מקבל סטטוס **New** / **Duplicate** / **Invalid**. רק New יקבל מייל מ-WF4a.\n\n**מה צריך:** Airtable (טבלת Leads), בוט המנהל בטלגרם.",
+        "width": 760,
+        "height": 290,
+        "color": 4
+      }
+    },
+    {
+      "id": "9b213448-a87a-5ede-8c14-9b3fadc74f26",
+      "name": "פתקית 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        180
+      ],
+      "parameters": {
+        "content": "### 1. ליד חדש\n**Airtable Trigger** בודק כל דקה אם נוסף ליד, לפי השדה **Created**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "35f4e10d-8ab1-59d5-bc3f-dbe245372a7a",
+      "name": "פתקית 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        180
+      ],
+      "parameters": {
+        "content": "### 2. ניקוי ובדיקה\n**Edit Fields**: מוריד רווחים, הופך את המייל לאותיות קטנות ובודק שהוא נראה כמו כתובת תקינה (**IsValid**).",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "484b1f6b-7126-5d3e-9572-58f90b935329",
+      "name": "פתקית 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        180
+      ],
+      "parameters": {
+        "content": "### 3. הליד הראשון עם המייל\nמחפש את **הרשומה הוותיקה ביותר** עם אותו מייל. אם זו לא הרשומה הנוכחית, מדובר בכפילות.\n\n**3 ניסיונות** בכשל.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bb629615-44ea-5bf9-91a3-28169403815b",
+      "name": "פתקית 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        180
+      ],
+      "parameters": {
+        "content": "### 4. קביעת סטטוס\nהחלטה אחת בשורה אחת:\n- מייל לא תקין: **Invalid**\n- כבר קיים: **Duplicate**\n- אחרת: **New**",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bc1ed490-d511-5642-aaf6-0f6f7321b97c",
+      "name": "פתקית 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        180
+      ],
+      "parameters": {
+        "content": "### 5. עדכון הליד\nכותב ל-Airtable את המייל הנקי ואת הסטטוס.\n\n**3 ניסיונות** בכשל.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "8672f00b-ec54-5313-a706-437b171d568d",
+      "name": "פתקית 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        180
+      ],
+      "parameters": {
+        "content": "### 6. נדרש טיפול?\n**IF**: ממשיך להתראה רק אם הליד **אינו New**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "753626d8-fbd3-52a1-afe1-b85e6d7e32b2",
+      "name": "פתקית 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        180
+      ],
+      "parameters": {
+        "content": "### 7. טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם על ליד כפול או לא תקין.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "ליד חדש": {
+      "main": [
+        [
+          {
+            "node": "ניקוי ובדיקה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ניקוי ובדיקה": {
+      "main": [
+        [
+          {
+            "node": "הליד הראשון עם המייל",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הליד הראשון עם המייל": {
+      "main": [
+        [
+          {
+            "node": "קביעת סטטוס",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "קביעת סטטוס": {
+      "main": [
+        [
+          {
+            "node": "עדכון הליד",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "עדכון הליד": {
+      "main": [
+        [
+          {
+            "node": "נדרש טיפול?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "נדרש טיפול?": {
+      "main": [
+        [
+          {
+            "node": "התראה: ליד לא נקלט",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "errorWorkflow": "aierpWFerror0001"
+  },
+  "tags": [
+    {
+      "id": "aierpTag00000001",
+      "name": "AI-ERP"
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "id": "aierpWF700000001",
+  "name": "WF7 — מוצרים אל המאגר הווקטורי",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a117ec12-21eb-5df0-b23f-e4d5cb9ab49e",
+      "name": "הפעלה ידנית",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c96e6e3d-fd80-589f-81e0-8f76ab5f03ad",
+      "name": "ניקוי מאגר המוצרים",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "https://YOUR-CLUSTER.qdrant.io/collections/ai_erp_products",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "qdrantApi",
+        "options": {}
+      },
+      "credentials": {
+        "qdrantApi": {
+          "id": "3fP78P5xTqwooc8A",
+          "name": "Qdrant account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "d6fb8944-95b5-56e2-8d95-ce46e0061a40",
+      "name": "כל המוצרים",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tblwWLNF792KaDiR3"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "cdcfa3d0-eaa2-5ddf-a88f-6ca2dd453176",
+      "name": "תיאור מוצר",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "text",
+              "value": "=מוצר: {{ $json.Name }}\nקטגוריה: {{ $json.Category }}\nמחיר: {{ $json.Price }} ש\"ח כולל מע\"מ\nבמלאי: {{ $json.InStock ? 'כן' : 'לא' }}\nתיאור: {{ $json.Description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "745da530-f6ee-59f6-a529-47e9d22b11df",
+      "name": "הסבר כללי",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ],
+      "parameters": {
+        "content": "## WF7 — מוצרים אל המאגר הווקטורי\n**מה עושה:** קורא את טבלת Products, הופך כל מוצר לטקסט קצר, ושומר ב-Qdrant (אוסף **ai_erp_products**).\n\n**מתי מריצים:** ידנית, אחרי שינוי במוצרים, במחירים או במלאי.\n\n**מה צריך:** Airtable, Qdrant, OpenAI.",
+        "width": 760,
+        "height": 290,
+        "color": 4
+      }
+    },
+    {
+      "id": "9b213448-a87a-5ede-8c14-9b3fadc74f26",
+      "name": "פתקית 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        180
+      ],
+      "parameters": {
+        "content": "### 1. הפעלה ידנית\nמריצים בלחיצה על **Execute workflow**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "35f4e10d-8ab1-59d5-bc3f-dbe245372a7a",
+      "name": "פתקית 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        180
+      ],
+      "parameters": {
+        "content": "### 2. ניקוי מאגר המוצרים\nמוחק את האוסף הקודם, כדי שלא יישארו מחירים ישנים.\n\n**3 ניסיונות** בכשל.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "484b1f6b-7126-5d3e-9572-58f90b935329",
+      "name": "פתקית 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        180
+      ],
+      "parameters": {
+        "content": "### 3. כל המוצרים\nשולף את כל הרשומות מטבלת **Products**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bb629615-44ea-5bf9-91a3-28169403815b",
+      "name": "פתקית 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        180
+      ],
+      "parameters": {
+        "content": "### 4. תיאור מוצר\n**Edit Fields** מרכיב לכל מוצר טקסט עם שם, קטגוריה, מחיר, מלאי ותיאור.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bc1ed490-d511-5642-aaf6-0f6f7321b97c",
+      "name": "פתקית 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        180
+      ],
+      "parameters": {
+        "content": "### 5. שמירה ב-Qdrant\nשומר כל מוצר כווקטור שאפשר לחפש לפי משמעות.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "7aaf78b2-3f59-5ef0-acf2-fcbbc02c91a6",
+      "name": "שמירה ב-Qdrant",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ai_erp_products"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "qdrantApi": {
+          "id": "3fP78P5xTqwooc8A",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "id": "575a1bc4-44b2-53e8-8889-437f2b91515f",
+      "name": "Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1020,
+        580
+      ],
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "z8GGdykW2vMiZYKd",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "41bf71ff-c9f3-5b1c-939f-f8c93ec83d61",
+      "name": "טעינת הטקסט",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        580
+      ],
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {}
+      }
+    },
+    {
+      "id": "b682ce10-bf49-5267-b095-81dd03299d11",
+      "name": "חיתוך לקטעים",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        900
+      ],
+      "parameters": {
+        "chunkSize": 1000,
+        "chunkOverlap": 150,
+        "options": {}
+      }
+    },
+    {
+      "id": "66ae9bb9-5d4c-542a-9f27-6f52fb396f5e",
+      "name": "פתקית Embeddings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        720
+      ],
+      "parameters": {
+        "content": "### Embeddings\nהופך כל קטע טקסט לווקטור (מספרים) בעזרת OpenAI **text-embedding-3-small**, כדי שאפשר יהיה לחפש לפי משמעות.",
+        "width": 300,
+        "height": 200,
+        "color": 6
+      }
+    },
+    {
+      "id": "95bec2c8-1fae-5e00-ab01-341420bd917a",
+      "name": "פתקית טעינה",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        720
+      ],
+      "parameters": {
+        "content": "### טעינת הטקסט\nמגדיר **איזה טקסט** נכנס למאגר.",
+        "width": 300,
+        "height": 140,
+        "color": 6
+      }
+    },
+    {
+      "id": "55639482-b57e-53ea-a638-a6b00d4ed4d1",
+      "name": "פתקית חיתוך",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        1040
+      ],
+      "parameters": {
+        "content": "### חיתוך לקטעים\nמחלק טקסט ארוך לקטעים של עד 1000 תווים, עם חפיפה של 150, כדי שהסוכן ישלוף רק את החלק הרלוונטי.",
+        "width": 300,
+        "height": 200,
+        "color": 6
+      }
+    }
+  ],
+  "connections": {
+    "הפעלה ידנית": {
+      "main": [
+        [
+          {
+            "node": "ניקוי מאגר המוצרים",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ניקוי מאגר המוצרים": {
+      "main": [
+        [
+          {
+            "node": "כל המוצרים",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "כל המוצרים": {
+      "main": [
+        [
+          {
+            "node": "תיאור מוצר",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "תיאור מוצר": {
+      "main": [
+        [
+          {
+            "node": "שמירה ב-Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "שמירה ב-Qdrant",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "טעינת הטקסט": {
+      "ai_document": [
+        [
+          {
+            "node": "שמירה ב-Qdrant",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "חיתוך לקטעים": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "טעינת הטקסט",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "errorWorkflow": "aierpWFerror0001"
+  },
+  "tags": [
+    {
+      "id": "aierpTag00000001",
+      "name": "AI-ERP"
+    }
+  ]
+}

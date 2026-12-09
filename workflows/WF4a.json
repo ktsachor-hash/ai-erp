@@ -1,0 +1,543 @@
+{
+  "id": "aierpWF4a0000001",
+  "name": "WF4a — סוכן מכירות: מייל ראשון",
+  "active": false,
+  "nodes": [
+    {
+      "id": "3bc36bc6-670b-5cfd-a7fb-039bb552c40e",
+      "name": "כל 3 שעות",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3e953e65-f94a-5c1b-a245-c0204eed1e55",
+      "name": "ליד שממתין לפנייה",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tbl4V9URKy0FMUZ89"
+        },
+        "filterByFormula": "{Status}='New'",
+        "options": {},
+        "returnAll": false,
+        "limit": 1,
+        "sort": {
+          "property": [
+            {
+              "field": "Created",
+              "direction": "asc"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "e55ba729-2cd8-53a8-bece-aa1888e38d00",
+      "name": "ניסוח המייל",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=שם הליד: {{ $json.Name }}\nחברה: {{ $json.Company || 'לא ידוע' }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "אתה איש מכירות של איי.איי אלקטרוניקה, חנות אלקטרוניקה ישראלית (מחשבים, אוזניות, אביזרים; גם מכירה לעסקים). כתוב מייל פנייה ראשונה בעברית: עד 90 מילים, אדיב וענייני, בלי להמציא מחירים, מבצעים או עובדות. סיים בשאלה אחת פשוטה ובחתימה: צוות המכירות, איי.איי אלקטרוניקה. מתחת לחתימה הוסף: להסרה מרשימת התפוצה השיבו \"הסר\". החזר רק את גוף המייל, בלי שורת נושא."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "8a517852-c73f-5d41-8933-cf1e2b35e0cf",
+      "name": "שליחת המייל",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "sendTo": "={{ $('ליד שממתין לפנייה').item.json.Email }}",
+        "subject": "הצעה מאיי.איי אלקטרוניקה",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"text-align:right;font-family:Arial\">{{ $json.text.replace(/</g, '&lt;').replace(/\\n/g, '<br>') }}</div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "איי.איי אלקטרוניקה"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XtedHZL2jrlrpKHn",
+          "name": "Gmail account 2"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "22da8e2f-5873-568a-b10d-42c694e81ab1",
+      "name": "סימון שנשלחה פנייה",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tbl4V9URKy0FMUZ89"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('ליד שממתין לפנייה').item.json.id }}",
+            "Status": "Contacted"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "e2ddae18-db5d-5e28-9fb4-64e87f755d82",
+      "name": "מודל OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        580
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "z8GGdykW2vMiZYKd",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "58c1243f-9b66-5bbb-9b03-306d7241598a",
+      "name": "סימון כשל בשליחה",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1020,
+        900
+      ],
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "app3ZpR77uY7A3LrF"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tbl4V9URKy0FMUZ89"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('ליד שממתין לפנייה').item.json.id }}",
+            "Status": "EmailError"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "dc933236-264f-5f8a-9c28-ff65145b1394",
+      "name": "התראה: הפנייה נכשלה",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        900
+      ],
+      "parameters": {
+        "chatId": "OWNER_CHAT_ID",
+        "text": "=⚠️ פנייה לליד {{ $('ליד שממתין לפנייה').item.json.Name }} ({{ $('ליד שממתין לפנייה').item.json.Email }}) נכשלה.\nהליד סומן EmailError. לניסיון נוסף: להחזיר את Status ל-New.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "lrFVaVSLt8r1z5wx",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "745da530-f6ee-59f6-a529-47e9d22b11df",
+      "name": "הסבר כללי",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ],
+      "parameters": {
+        "content": "## WF4a — סוכן מכירות: מייל ראשון\n**מה עושה:** כל 3 שעות לוקח **ליד אחד** בסטטוס New, מנסח לו מייל בעזרת AI, שולח ב-Gmail ומסמן **Contacted**.\n\n**ליד אחד בכל הרצה** בכוונה, כדי שטעות לא תשלח עשרות מיילים.\n\n**מה צריך:** Airtable, OpenAI, Gmail, בוט המנהל.",
+        "width": 760,
+        "height": 290,
+        "color": 4
+      }
+    },
+    {
+      "id": "9b213448-a87a-5ede-8c14-9b3fadc74f26",
+      "name": "פתקית 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        180
+      ],
+      "parameters": {
+        "content": "### 1. כל 3 שעות\n**Schedule Trigger** מפעיל את התהליך.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "35f4e10d-8ab1-59d5-bc3f-dbe245372a7a",
+      "name": "פתקית 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        180
+      ],
+      "parameters": {
+        "content": "### 2. ליד שממתין לפנייה\nשולף ליד **אחד** עם Status = New, הוותיק ביותר.\n\nאם אין, התהליך נעצר.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "484b1f6b-7126-5d3e-9572-58f90b935329",
+      "name": "פתקית 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        180
+      ],
+      "parameters": {
+        "content": "### 3. ניסוח המייל\n**LLM Chain** מבקש מהמודל מייל קצר בעברית. ההנחיות לסוכן נמצאות ב-**System Message**.\n\n**3 ניסיונות**, ובכשל עובר למסלול השגיאה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bb629615-44ea-5bf9-91a3-28169403815b",
+      "name": "פתקית 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        180
+      ],
+      "parameters": {
+        "content": "### 4. שליחת המייל\n**Gmail** שולח לכתובת הליד, מימין לשמאל.\n\nבלי ניסיון חוזר אוטומטי, כדי לא לשלוח פעמיים. כשל עובר למסלול השגיאה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bc1ed490-d511-5642-aaf6-0f6f7321b97c",
+      "name": "פתקית 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        180
+      ],
+      "parameters": {
+        "content": "### 5. סימון שנשלחה פנייה\n**Status = Contacted**, כדי ש-WF4b יחפש תשובה ולא יישלח מייל נוסף.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "c115404b-8095-515e-8d75-3e4f989db078",
+      "name": "פתקית 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        720
+      ],
+      "parameters": {
+        "content": "### מודל OpenAI\nה\"מוח\" של צומת הניסוח: **gpt-4.1-mini**. Temperature 0.6 לניסוח טבעי.",
+        "width": 300,
+        "height": 160,
+        "color": 6
+      }
+    },
+    {
+      "id": "6e4a233a-393b-51a2-89f7-a030879b0e0b",
+      "name": "פתקית 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        1080
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: סימון\n**Status = EmailError** מוציא את הליד מהתור.",
+        "width": 300,
+        "height": 200,
+        "color": 3
+      }
+    },
+    {
+      "id": "689537bc-f4d6-5048-b1e2-c0f8c08912b9",
+      "name": "פתקית 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        1080
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם פרטי הליד.",
+        "width": 300,
+        "height": 200,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "כל 3 שעות": {
+      "main": [
+        [
+          {
+            "node": "ליד שממתין לפנייה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ליד שממתין לפנייה": {
+      "main": [
+        [
+          {
+            "node": "ניסוח המייל",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ניסוח המייל": {
+      "main": [
+        [
+          {
+            "node": "שליחת המייל",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "סימון כשל בשליחה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "שליחת המייל": {
+      "main": [
+        [
+          {
+            "node": "סימון שנשלחה פנייה",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "סימון כשל בשליחה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "סימון כשל בשליחה": {
+      "main": [
+        [
+          {
+            "node": "התראה: הפנייה נכשלה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "מודל OpenAI": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ניסוח המייל",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "errorWorkflow": "aierpWFerror0001"
+  },
+  "tags": [
+    {
+      "id": "aierpTag00000001",
+      "name": "AI-ERP"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "id": "aierpWFerror0001",
+  "name": "WF-Error — התראה על תקלות",
+  "active": false,
+  "nodes": [
+    {
+      "id": "699c5fb5-96ec-5510-873a-b9451bbce954",
+      "name": "כשתהליך נכשל",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9a61fb2e-ca74-55a6-95a3-ab9b9d7d4f1a",
+      "name": "התראה למנהל",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "chatId": "OWNER_CHAT_ID",
+        "text": "=⚠️ תקלה באוטומציה\nתהליך: {{ $json.workflow.name }}\nשלב: {{ $json.execution?.lastNodeExecuted ?? 'טריגר' }}\nשגיאה: {{ $json.execution?.error?.message ?? $json.trigger?.error?.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "lrFVaVSLt8r1z5wx",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "09ef644e-9dd6-56c1-b6a1-0f1f739f6fe6",
+      "name": "הסבר כללי",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ],
+      "parameters": {
+        "content": "## טיפול כללי בשגיאות\nכל תהליך במערכת מוגדר לקרוא לתהליך הזה כשהוא נכשל (Settings ← Error workflow).\n\nהמנהל מקבל הודעת טלגרם עם שם התהליך, השלב והשגיאה.",
+        "width": 620,
+        "height": 240,
+        "color": 4
+      }
+    },
+    {
+      "id": "ce185e67-695c-51bf-a2c9-1dc5cdb94a34",
+      "name": "פתקית 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        170
+      ],
+      "parameters": {
+        "content": "### 1. כשתהליך נכשל\n**Error Trigger** מופעל אוטומטית כשתהליך אחר נכשל, ומקבל את פרטי התקלה.\n\nאין צורך להפעיל אותו ידנית.",
+        "width": 280,
+        "height": 260,
+        "color": 7
+      }
+    },
+    {
+      "id": "0f3aeed8-cfee-5e28-b213-1c9623b33b08",
+      "name": "פתקית 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        170
+      ],
+      "parameters": {
+        "content": "### 2. התראה למנהל\nשולח הודעה בבוט המנהל, רק ל-Chat ID של בעל העסק.\n\nאם השליחה נכשלת, יש **3 ניסיונות** בהפרש 3 שניות.",
+        "width": 280,
+        "height": 260,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "כשתהליך נכשל": {
+      "main": [
+        [
+          {
+            "node": "התראה למנהל",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem"
+  },
+  "tags": [
+    {
+      "id": "aierpTag00000001",
+      "name": "AI-ERP"
+    }
+  ]
+}
