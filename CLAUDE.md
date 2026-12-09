@@ -7,8 +7,10 @@
 
 - `build/build_workflows.py` הוא **מקור האמת**. הוא יוצר את `workflows/*.json`. לא עורכים JSON ידנית.
   אחרי כל שינוי: `python build/build_workflows.py`, ומכניסים לקומיט גם את ה-JSON.
-- `templates/invoice.html` תבנית החשבונית. `docs/ai-electronics-faq.md` מסמך המדיניות ל-RAG.
-- `dashboard.html` אפליקציית הניהול. מדברת רק עם WF13.
+- `templates/invoice.html` תבנית החשבונית. `docs/ai-electronics-faq.md` ו-`docs/policy-summary.md` מסמכי ה-RAG (WF6 קורא אותם).
+- `dashboard.html` אפליקציית הניהול. מדברת רק עם WF13. `?demo` = נתונים בדויים בלי שרת.
+  הנחיות העיצוב ב-`docs/requirements.md` (Claymorphism, `#ED5416`, AA, ת"י 5568). Userway רק בהדגמה; הסוד ב-sessionStorage בלבד.
+- `docs/setup-live.md` מדריך חיבור חי, `docs/demo.md` תסריט הדגמה, `docs/gap-analysis.md` פערים מול הדרישות.
 - `build/server_*.py` כלי בדיקה שרצים רק על שרת ה-n8n של המשתמש.
 
 ## ערכים פרטיים
@@ -27,8 +29,8 @@
 
 ## נשאר
 
-1. לייבא ולבדוק חי את WF9 ו-WF13, ליצור credential Header Auth ל-WF13, ולפרסם.
-2. לפרסם את האפליקציה, לצלם מסכים ל-`docs/screenshots/`, ולעדכן קישורים ב-README.
+הכול לפי `docs/setup-live.md`: טבלאות Customers ו-Orders, credential ל-WF13, ייבוא ובדיקה חיה של WF9 ו-WF13, פרסום,
+צילומי n8n, GitHub Pages, ופרטי איש קשר ו-Userway ב-`dashboard.html`. הפירוט ב-`docs/gap-analysis.md`.
 
 ## מה אפשר בסביבת ענן
 
