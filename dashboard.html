@@ -464,9 +464,7 @@ function invoiceFigures(inv) {
   const month = revenue.filter(i => thisMonth(i.Created));
   const open = inv.filter(i => i.Status === "Issued");
   return { count: inv.length, revenue: sum(revenue), month: sum(month), monthCount: month.length,
-           paid: sum(inv.filter(i => i.Status === "Paid")), unpaid: sum(open), unpaidCount: open.length,
-           inProcess: inv.filter(i => ["Queued", "PdfError"].includes(i.Status)).length,
-           invalid: inv.filter(i => i.Status === "Invalid").length };
+           unpaid: sum(open), unpaidCount: open.length };
 }
 
 /* ---------- חיבור ל-WF13 ---------- */
@@ -491,6 +489,7 @@ async function api(body) {
   } finally { clearTimeout(timer); }
   if (res.status === 401 || res.status === 403) throw new Error("הסוד שגוי. עדכנו אותו בכפתור ⚙.");
   if (res.status === 404) throw new Error("הכתובת לא נמצאה. האם WF13 מפורסם?");
+  if (res.status >= 500) throw new Error("השירות לא זמין כרגע. נסו שוב בעוד דקה.");
   let json = {};
   try { json = await res.json(); } catch { /* תשובה ריקה */ }
   if (!res.ok || json.ok === false) throw new Error(typeof json.error === "string" ? json.error : `שגיאת שרת (${res.status}).`);
@@ -562,10 +561,10 @@ function demoApi({ action, table, payload, message }) {
 function demoReply(q) {
   const f = invoiceFigures(demo.Invoices);
   if (/לא שול|חוב|פתוח/.test(q)) return `עוד לא שולמו ${money(f.unpaid)}, ב-${f.unpaidCount} חשבוניות.`;
-  if (/החודש/.test(q)) return `הכנסות החודש: ${money(f.month)} (${f.monthCount} חשבוניות).`;
-  if (/שול/.test(q)) return `שולם עד כה: ${money(f.paid)}.`;
-  if (/הכנס|מכיר|כסף/.test(q)) return `סך ההכנסות: ${money(f.revenue)}, מתוכן החודש ${money(f.month)}. שולם ${money(f.paid)}, ועוד לא שולם ${money(f.unpaid)}.`;
-  if (/חשבוניות/.test(q)) return `יש ${f.count} חשבוניות: ${f.unpaidCount} פתוחות, ${f.inProcess} בהפקה ו-${f.invalid} שנדחו.`;
+  if (/החודש/.test(q)) return `הכנסות החודש: ${money(f.month)}.`;
+  if (/שול/.test(q)) return `שולם עד כה: ${money(f.revenue - f.unpaid)}.`;
+  if (/הכנס|מכיר|כסף/.test(q)) return `סך ההכנסות: ${money(f.revenue)}, מתוכן החודש ${money(f.month)}. עוד לא שולם ${money(f.unpaid)}.`;
+  if (/חשבוניות/.test(q)) return `יש ${f.count} חשבוניות, ${f.unpaidCount} מהן עוד לא שולמו.`;
   return "אני עונה על הכנסות, הכנסות החודש, מה שולם ומה לא, ומספר החשבוניות.";
 }
 
@@ -772,6 +771,8 @@ $("create-form").addEventListener("submit", async e => {
   const inputs = v.form.map(([key]) => $("f-" + key));
   const bad = inputs.filter(i => !validateInput(i, true));
   if (bad.length) { $("create-error").textContent = "יש לתקן את השדות המסומנים"; bad[0].focus(); return; }
+  // המזהה הבא מחושב מהרשימה, ולכן אי אפשר ליצור לקוח או הזמנה כשהרשימה לא נטענה
+  if (["Customers", "Orders"].includes(v.id) && loadErrors[v.id]) { $("create-error").textContent = "הרשימה לא נטענה, ולכן אי אפשר לקבוע מזהה חדש. רעננו ונסו שוב."; return; }
   for (const [key, , type] of v.form) { const raw = $("f-" + key).value.trim(); payload[key] = type === "number" ? Number(raw) : raw; }
   if (v.id === "Customers") payload.CustomerId = nextId("Customers", "CustomerId", "CUST-");
   if (v.id === "Orders") payload.OrderNumber = nextId("Orders", "OrderNumber", "ORD-");

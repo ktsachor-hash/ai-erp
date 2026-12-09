@@ -31,9 +31,9 @@ for question in sys.argv[2:]:
             if r.get("error"):
                 line += "  ERROR " + str(r["error"].get("message"))[:300] + " | " + str(r["error"].get("description"))[:300]
             print(line)
-            if name in ("סוכן שירות לקוחות", "התשובה"):  # WF5, WF9
+            if name in ("סוכן שירות לקוחות", "סוכן המנהל"):  # WF5, WF9
                 for items in r.get("data", {}).get("main", []):
                     for item in items or []:
-                        print("  ", item["json"].get("output") or item["json"].get("reply") or json.dumps(item["json"], ensure_ascii=False)[:400])
+                        print("  ", item["json"].get("output") or item["json"].get("text") or json.dumps(item["json"], ensure_ascii=False)[:400])
     if result.get("error"):
         print("WORKFLOW ERROR", result["error"].get("message"))

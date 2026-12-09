@@ -10,7 +10,7 @@
 - `templates/invoice.html` תבנית החשבונית. `docs/ai-electronics-faq.md` ו-`docs/policy-summary.md` מסמכי ה-RAG (WF6 קורא אותם).
 - `dashboard.html` אפליקציית הניהול. מדברת רק עם WF13. `?demo` = נתונים בדויים בלי שרת.
   הנחיות העיצוב ב-`docs/requirements.md` (Claymorphism, `#ED5416`, AA, ת"י 5568). Userway רק בהדגמה; הסוד ב-sessionStorage בלבד.
-- `docs/setup-live.md` מדריך חיבור חי, `docs/demo.md` תסריט הדגמה, `docs/gap-analysis.md` פערים מול הדרישות.
+- `docs/architecture.md` התרשים המלא, `docs/setup-live.md` מדריך חיבור חי, `docs/demo.md` תסריט הדגמה, `docs/gap-analysis.md` פערים מול הדרישות.
 - `build/server_*.py` כלי בדיקה שרצים רק על שרת ה-n8n של המשתמש.
 
 ## ערכים פרטיים
@@ -22,7 +22,8 @@
 ## מצב (10.12.2026)
 
 בנוי ונבדק על n8n 2.48.6: WF-Error, WF1, WF3, WF4a, WF4b, WF5, WF6, WF7, WF8.
-**נכתבו בסביבת ענן ועוד לא נבדקו חי:** WF9, WF13, `dashboard.html` (נבדק בדפדפן מול שרת מדומה בלבד).
+**נכתבו בסביבת ענן ועוד לא נבדקו חי:** WF9 (12 צמתים), WF13 (10 צמתים), `dashboard.html` (נבדק בדפדפן מול שרת מדומה בלבד).
+שומרים על רמת הסיבוך הנמוכה ביותר שעומדת בדרישות: לא מוסיפים צמתים או פיצ׳רים שהדרישות לא מבקשות.
 כל ה-workflows כרגע **לא מפורסמים**. Airtable ו-Qdrant מוגדרים. 8 מוצרי דמו.
 סטטוסים בחשבוניות: Queued, Invalid, Issued, PdfError, Paid (מסמנים ידנית ב-Airtable).
 טבלאות חדשות שצריך ליצור ב-Airtable: Customers, Orders (שדות ב-README). WF13 פונה אליהן ול-Tasks לפי **שם** הטבלה.
