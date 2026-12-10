@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img"><rect width="600" height="420" rx="28" fill="#EAF1FC"/>
+<rect x="80" y="120" width="440" height="240" fill="#fff" stroke="#082B66" stroke-width="8"/><path d="M60 120h480l-30-60H90z" fill="#0B3D91"/><g fill="#2EE6C5"><path d="M90 120h60v22a30 30 0 0 1-60 0zM210 120h60v22a30 30 0 0 1-60 0zM330 120h60v22a30 30 0 0 1-60 0zM450 120h60v22a30 30 0 0 1-60 0z"/></g>
+<rect x="110" y="190" width="180" height="130" rx="8" fill="#CFE0F7"/><rect x="130" y="250" width="60" height="40" rx="6" fill="#0B3D91"/><rect x="200" y="230" width="70" height="60" rx="6" fill="#082B66"/><rect x="210" y="240" width="50" height="34" rx="3" fill="#2EE6C5"/>
+<rect x="330" y="190" width="150" height="170" rx="6" fill="#0B3D91"/><circle cx="455" cy="280" r="7" fill="#FFC53D"/><rect x="345" y="205" width="120" height="60" rx="4" fill="#CFE0F7"/>
+<text x="300" y="102" font-family="Arial" font-weight="700" font-size="28" fill="#fff" text-anchor="middle">AI ELECTRONICS</text><path d="M40 360h520" stroke="#082B66" stroke-width="8" stroke-linecap="round"/></svg>

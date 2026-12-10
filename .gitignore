@@ -8,6 +8,14 @@
 
 !dashboard.html
 
+!site/
+!site/*.html
+!site/*.css
+!site/*.js
+!site/img/
+!site/img/*.svg
+!site/img/CREDITS.md
+
 !build/
 !build/*.py
 !build/local.example.json
