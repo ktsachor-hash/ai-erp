@@ -436,7 +436,7 @@ function applyA11y(s) {
     root.classList.toggle("a11y-" + k, !!s[k]);
     $("a11y-panel").querySelector(`[data-a11y="${k}"]`).setAttribute("aria-pressed", String(!!s[k]));
   });
-  localStorage.setItem("aierp.site.a11y", JSON.stringify(s));
+  try { localStorage.setItem("aierp.site.a11y", JSON.stringify(s)); } catch { /* דפדפן בלי אחסון: ההגדרה לא נשמרת */ }
 }
 function toggleA11y(open) {
   $("a11y-panel").hidden = !open; $("a11y-btn").setAttribute("aria-expanded", String(open));
