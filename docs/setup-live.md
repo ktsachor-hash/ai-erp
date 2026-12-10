@@ -289,10 +289,11 @@ curl -s -X POST "<הכתובת>" -H "Content-Type: application/json" -H "X-Api-K
 
 ### צעד 35. הצהרת הנגישות
 ב-`dashboard.html` מחפשים `[שם רכז/ת הנגישות]`, `[טלפון]`, `[כתובת דוא״ל]`, `[תאריך עדכון]` וממלאים.
+אותו דבר ב-`site/app.js` (עמוד הצהרת הנגישות של האתר).
 (אם לא רוצים פרטים אישיים בריפו הציבורי, אפשר כתובת מייל ייעודית לפרויקט.)
 
 ### צעד 36. Userway (רק להדגמה)
-נרשמים ב-userway.org, מעתיקים את **Account ID** (אינו סוד), ומחליפים ב-`dashboard.html` את `USERWAY_ACCOUNT_ID`.
+נרשמים ב-userway.org, מעתיקים את **Account ID** (אינו סוד), ומחליפים ב-`dashboard.html` וב-`site/config.js` את `USERWAY_ACCOUNT_ID`.
 בהגדרות Userway בוחרים מיקום **ימין למטה**.
 
 **אמורים לראות:** בפתיחה עם `?demo` בסוף הכתובת, סמל הנגישות של Userway בימין למטה.
@@ -302,10 +303,12 @@ curl -s -X POST "<הכתובת>" -H "Content-Type: application/json" -H "X-Api-K
 ב-GitHub: **Settings** ← **General** ← **Change visibility** ← Public.
 אחר כך **Settings** ← **Pages** ← Source: **Deploy from a branch** ← `main` ← `/ (root)` ← **Save**.
 
-**אמורים לראות:** אחרי דקה-שתיים, כתובת בסגנון `https://<שם-המשתמש>.github.io/ai-erp/dashboard.html`.
+**אמורים לראות:** אחרי דקה-שתיים, כתובת בסגנון `https://<שם-המשתמש>.github.io/ai-erp/dashboard.html`,
+ואתר החנות ב-`https://<שם-המשתמש>.github.io/ai-erp/site/` (זה ה-`SITE_URL`).
 
 ### צעד 38. קישורים ב-README
-מחליפים ב-README את "_(קישור יתווסף אחרי הפרסום)_" בקישור מצעד 37, ומוסיפים קישור להדגמה (אותו קישור עם `?demo`).
+מחליפים ב-README את "_(קישור יתווסף אחרי הפרסום)_" בקישור מצעד 37, ואת "_(SITE_URL, ...)_" בקישור לאתר.
+מוסיפים קישורים להדגמה (אותם קישורים עם `?demo`).
 
 ### צעד 39. צילומי מסך
 מצלמים לפי הרשימה ב-[demo.md](demo.md) ושומרים ב-`docs/screenshots/`.
