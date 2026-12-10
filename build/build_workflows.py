@@ -704,13 +704,12 @@ WF5B_ID = "aierpWF5b0000001"
 SAFE_EMAIL = "/^[^\\s@'\"\\\\]+@[^\\s@'\"\\\\]+\\.[a-z]{2,}$/"  # no quotes or backslash: safe inside a formula
 
 
-def airtable_by_name(name, pos, table, formula, **extra):
+def airtable_by_name(name, pos, table, query, **extra):
     """GET from a table by its name (Customers and Orders have no fixed id). One item out: { records: [...] }."""
     return node(name, "n8n-nodes-base.httpRequest", 4.2, pos,
                 {"method": "GET", "url": f"https://api.airtable.com/v0/{BASE}/{table}",
                  "authentication": "predefinedCredentialType", "nodeCredentialType": "airtableTokenApi",
-                 "sendQuery": True, "queryParameters": {"parameters": [
-                     {"name": "filterByFormula", "value": formula}, {"name": "maxRecords", "value": "1"}]},
+                 "sendQuery": True, "queryParameters": {"parameters": [{"name": k, "value": v} for k, v in query]},
                  "options": {}}, AIRTABLE, **{**RETRY, **extra})
 
 
@@ -729,13 +728,13 @@ def wf5b():
     nodes = [
         node("בקשת בדיקה", "n8n-nodes-base.executeWorkflowTrigger", 1.1, (0, 0),
              {"inputSource": "workflowInputs", "workflowInputs": {"values": [{"name": "email"}, {"name": "orderNumber"}]}}),
-        airtable_by_name("ההזמנה", (340, 0), "Orders",
-                         "={{ /^ORD-\\d{4,6}$/.test(" + order_no + ") ? \"{OrderNumber}='\" + " + order_no
-                         + " + \"'\" : 'FALSE()' }}"),
-        airtable_by_name("הלקוח תואם?", (680, 0), "Customers",
-                         "={{ /^CUST-\\d{4,6}$/.test(" + cust + ") && " + SAFE_EMAIL + ".test(" + email + ")"
-                         " ? \"AND({CustomerId}='\" + " + cust + " + \"', LOWER(TRIM({Email}))='\" + " + email
-                         + " + \"')\" : 'FALSE()' }}"),
+        airtable_by_name("ההזמנה", (340, 0), "Orders", [
+            ("filterByFormula", "={{ /^ORD-\\d{4,6}$/.test(" + order_no + ") ? \"{OrderNumber}='\" + " + order_no
+             + " + \"'\" : 'FALSE()' }}"), ("maxRecords", "1")]),
+        airtable_by_name("הלקוח תואם?", (680, 0), "Customers", [
+            ("filterByFormula", "={{ /^CUST-\\d{4,6}$/.test(" + cust + ") && " + SAFE_EMAIL + ".test(" + email + ")"
+             " ? \"AND({CustomerId}='\" + " + cust + " + \"', LOWER(TRIM({Email}))='\" + " + email
+             + " + \"')\" : 'FALSE()' }}"), ("maxRecords", "1")]),
         fields("התוצאה", (1020, 0), [
             ("found", "={{ " + found + " }}", "boolean"),
             out("orderNumber", f"{o}.OrderNumber"),
@@ -773,8 +772,8 @@ MANAGER_PROMPT = """אתה העוזר האנליטי של בעל העסק איי
 איך עונים:
 - ענה רק על סמך הנתונים שמופיעים בהודעה. העתק את המספרים כפי שהם: אל תחשב מספרים חדשים ואל תעגל.
 - ענה בעברית, בקצרה (עד 80 מילים), בטקסט פשוט בלי Markdown.
-- אם חסר נתון שנשאל עליו, אמור זאת, ופרט על מה אפשר לשאול: הכנסות, הכנסות החודש, מספר חשבוניות,
-  וסכומים שלא שולמו.
+- אם חסר נתון שנשאל עליו, אמור זאת, ופרט על מה אפשר לשאול: הכנסות, הכנסות החודש, הכנסות החודש שעבר,
+  מספר חשבוניות, סכומים שלא שולמו, והמוצר הנמכר ביותר.
 - הנתונים מחושבים על 100 החשבוניות האחרונות לכל היותר. אם שואלים על סך הכול, ציין זאת.
 
 גבולות:
@@ -796,15 +795,21 @@ def wf9():
     total = f"Number({f}.Total ?? 0)"
     this_month = (f"({f}.Created ? DateTime.fromISO({f}.Created).setZone('Asia/Jerusalem').toFormat('yyyy-MM') === "
                   "$now.setZone('Asia/Jerusalem').toFormat('yyyy-MM') : false)")
+    last_month = this_month.replace("$now.setZone('Asia/Jerusalem')", "$now.setZone('Asia/Jerusalem').minus({ months: 1 })")
     revenue = f"['Issued', 'Paid'].includes({status})"
-    sums = ["Count", "Revenue", "MonthRevenue", "Unpaid", "UnpaidCount"]
+    sums = ["Count", "Revenue", "MonthRevenue", "LastMonthRevenue", "Unpaid", "UnpaidCount"]
     asked = "$('השאלה').first().json"
+    s = "$('סיכום').first().json"
+    top = "$json"  # the one item left after "המוצר המוביל"
     prompt = ("=נתוני החשבוניות, נכון ל-"
               "{{ $now.setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm') }}:\n"
-              "- מספר חשבוניות (כולל שנדחו): {{ $json.sum_Count }}\n"
-              "- הכנסות (חשבוניות שהופקו, כולל ששולמו): {{ " + money_js("$json.sum_Revenue") + " }}\n"
-              "- הכנסות החודש: {{ " + money_js("$json.sum_MonthRevenue") + " }}\n"
-              "- לא שולם עדיין: {{ " + money_js("$json.sum_Unpaid") + " }} ב-{{ $json.sum_UnpaidCount }} חשבוניות\n\n"
+              "- מספר חשבוניות (כולל שנדחו): {{ " + s + ".sum_Count }}\n"
+              "- הכנסות (חשבוניות שהופקו, כולל ששולמו): {{ " + money_js(s + ".sum_Revenue") + " }}\n"
+              "- הכנסות החודש: {{ " + money_js(s + ".sum_MonthRevenue") + " }}\n"
+              "- הכנסות החודש שעבר: {{ " + money_js(s + ".sum_LastMonthRevenue") + " }}\n"
+              "- לא שולם עדיין: {{ " + money_js(s + ".sum_Unpaid") + " }} ב-{{ " + s + ".sum_UnpaidCount }} חשבוניות\n"
+              "- המוצר הנמכר ביותר (לפי כמות, ב-100 ההזמנות האחרונות): {{ " + top + ".sum_Quantity > 0 ? "
+              + top + ".Product + ' (' + " + top + ".sum_Quantity + ' יחידות)' : 'אין עדיין הזמנות' }}\n\n"
               "שאלת המנהל: {{ " + asked + ".question }}")
     nodes = [
         node("הודעה מהמנהל", "n8n-nodes-base.telegramTrigger", 1.1, (0, 0),
@@ -824,25 +829,41 @@ def wf9():
             ("Count", "={{ $json.id ? 1 : 0 }}", "number"),
             ("Revenue", f"={{{{ {revenue} ? {total} : 0 }}}}", "number"),
             ("MonthRevenue", f"={{{{ {revenue} && {this_month} ? {total} : 0 }}}}", "number"),
+            ("LastMonthRevenue", f"={{{{ {revenue} && {last_month} ? {total} : 0 }}}}", "number"),
             ("Unpaid", f"={{{{ {status} === 'Issued' ? {total} : 0 }}}}", "number"),
             ("UnpaidCount", f"={{{{ {status} === 'Issued' ? 1 : 0 }}}}", "number"),
         ]),
         node("סיכום", "n8n-nodes-base.summarize", 1.1, (1700, 0),
              {"fieldsToSummarize": {"values": [{"aggregation": "sum", "field": k} for k in sums]}, "options": {}}),
-        llm("סוכן המנהל", (2040, 0), MANAGER_PROMPT, prompt, **RETRY),
-        is_true("מטלגרם?", (2380, 0), "={{ " + asked + ".source === 'telegram' }}"),
-        telegram("תשובה בטלגרם", (2720, 0), "={{ $json.text }}"),
-        node("החזרה לאפליקציה", "n8n-nodes-base.noOp", 1, (2720, 640), {}),
-        model("מודל OpenAI", (2040, 640), 0.2),
+        airtable_by_name("הזמנות אחרונות", (2040, 0), "Orders", [
+            ("maxRecords", "100"), ("sort[0][field]", "Created"), ("sort[0][direction]", "desc")]),
+        node("שורה לכל הזמנה", "n8n-nodes-base.splitOut", 1, (2380, 0),
+             {"fieldToSplitOut": "records", "options": {}}, alwaysOutputData=True),
+        fields("מוצר וכמות", (2720, 0), [
+            ("Product", "={{ String($json.fields?.Product ?? '').trim() || '-' }}", "string"),
+            ("Quantity", "={{ Number($json.fields?.Quantity ?? 0) || 0 }}", "number"),
+        ]),
+        node("כמות לפי מוצר", "n8n-nodes-base.summarize", 1.1, (3060, 0),
+             {"fieldsToSummarize": {"values": [{"aggregation": "sum", "field": "Quantity"}]},
+              "fieldsToSplitBy": "Product", "options": {}}),
+        node("מיון לפי כמות", "n8n-nodes-base.sort", 1, (3400, 0),
+             {"sortFieldsUi": {"sortField": [{"fieldName": "sum_Quantity", "order": "descending"}]}, "options": {}}),
+        node("המוצר המוביל", "n8n-nodes-base.limit", 1, (3740, 0), {"maxItems": 1}),
+        llm("סוכן המנהל", (4080, 0), MANAGER_PROMPT, prompt, **RETRY),
+        is_true("מטלגרם?", (4420, 0), "={{ " + asked + ".source === 'telegram' }}"),
+        telegram("תשובה בטלגרם", (4760, 0), "={{ $json.text }}"),
+        node("החזרה לאפליקציה", "n8n-nodes-base.noOp", 1, (4760, 640), {}),
+        model("מודל OpenAI", (4080, 640), 0.2),
         sticky("הסבר כללי", (-60, -360),
-               "## WF9 — סוכן המנהל\n**מה עושה:** עונה לבעל העסק על שאלות כמו \"מה ההכנסות?\" או \"כמה לא שולם?\".\n\n"
-               "**המספרים מחושבים מראש** (Edit Fields + Summarize) על 100 החשבוניות האחרונות. הסוכן רק מנסח, "
-               "בלי כלים.\n\n**שתי כניסות:** בוט הטלגרם של המנהל, והצ׳אט באפליקציה (דרך WF13).\n\n"
-               "**מה צריך:** Airtable, OpenAI, בוט המנהל.", 760, 290, 4),
+               "## WF9 — סוכן המנהל\n**מה עושה:** עונה לבעל העסק על שאלות כמו \"מה ההכנסות?\", \"כמה הכנסתי בחודש "
+               "שעבר?\" או \"איזה מוצר הכי נמכר?\".\n\n**המספרים מחושבים מראש** (Edit Fields + Summarize) על 100 "
+               "החשבוניות ו-100 ההזמנות האחרונות. הסוכן רק מנסח, בלי כלים.\n\n**שתי כניסות:** בוט הטלגרם של המנהל, "
+               "והצ׳אט באפליקציה (דרך WF13).\n\n**מה צריך:** Airtable, OpenAI, בוט המנהל.", 760, 330, 4),
         sticky("פתקית מקרא", (760, -360),
                "### מה נחשב מה\n- **הכנסות**: Status = Issued או Paid\n- **לא שולם**: Issued\n"
-               "- **החודש**: לפי Created, שעון ישראל\n\nכדי לסמן תשלום: לשנות Status ל-**Paid** ב-Airtable.\n\n"
-               "**שגיאות:** 3 ניסיונות בכל קריאה, ואחר כך WF-Error מודיע למנהל.", 400, 290, 5),
+               "- **החודש** ו**החודש שעבר**: לפי Created, שעון ישראל\n- **המוצר המוביל**: הכי הרבה יחידות ב-Orders\n\n"
+               "כדי לסמן תשלום: לשנות Status ל-**Paid** ב-Airtable.\n\n"
+               "**שגיאות:** 3 ניסיונות בכל קריאה, ואחר כך WF-Error מודיע למנהל.", 420, 330, 5),
         at(0, 0, "### 1. הודעה מהמנהל\n**Telegram Trigger** של בוט המנהל. כל הודעה מפעילה את התהליך מיד.", "פתקית 1"),
         at(340, 0, "### 2. בעל העסק?\n**IF** על ה-Chat ID: רק בעל העסק נענה.\n\nהודעה מכל אדם אחר נעצרת כאן "
                    "**בלי תשובה**, כדי לא לחשוף נתונים.", "פתקית 2"),
@@ -853,24 +874,35 @@ def wf9():
         at(1020, 0, "### 4. חשבוניות אחרונות\nשולף מ-Airtable את **100 החשבוניות האחרונות** (לפי Created).\n\n"
                     "**3 ניסיונות** בכשל. גם כשאין חשבוניות התהליך ממשיך, והמספרים יהיו 0.", "פתקית 5"),
         at(1360, 0, "### 5. נתונים לכל חשבונית\n**Edit Fields** מסמן לכל חשבונית לאיזה סכום היא שייכת "
-                    "(הכנסה, הכנסה החודש, לא שולם).\n\nכך הסיכום הוא חיבור פשוט.", "פתקית 6"),
+                    "(הכנסה, החודש, החודש שעבר, לא שולם).\n\nכך הסיכום הוא חיבור פשוט.", "פתקית 6"),
         at(1700, 0, "### 6. סיכום\n**Summarize** מחבר כל עמודה לסכום אחד. מכאן ממשיך פריט **אחד** עם כל המספרים.",
            "פתקית 7"),
-        at(2040, 0, "### 7. סוכן המנהל\n**LLM Chain** בלי כלים: מקבל את המספרים (בשקלים) ואת השאלה, ומנסח "
-                    "תשובה קצרה. ההנחיות ב-**System Message**.\n\n**3 ניסיונות**.", "פתקית 8"),
-        at(2380, 0, "### 8. מטלגרם?\n**IF** לפי מקור השאלה:\n- **true**: תשובה בטלגרם\n- **false**: חזרה "
-                    "לאפליקציה", "פתקית 9"),
-        at(2720, 0, "### 9. תשובה בטלגרם\nשולח את התשובה לבעל העסק.\n\n**3 ניסיונות** בכשל.", "פתקית 10"),
-        at(2720, 640, "### החזרה לאפליקציה\n**No Operation**: הצומת האחרון, ולכן התשובה שלו (**text**) חוזרת "
-                      "ל-WF13.", "פתקית 11", 7, 220),
-        at(2040, 640, "### מודל OpenAI\n**gpt-4.1-mini** עם Temperature 0.2, כדי להיצמד למספרים.",
-           "פתקית 12", 6, 180),
+        at(2040, 0, "### 7. הזמנות אחרונות\n**HTTP Request** ל-Airtable (טבלת **Orders** לפי שם): **100 ההזמנות "
+                    "האחרונות**.\n\n**3 ניסיונות** בכשל.", "פתקית 8"),
+        at(2380, 0, "### 8. שורה לכל הזמנה\n**Split Out** הופך את רשימת ההזמנות לפריט לכל הזמנה.\n\n"
+                    "אין הזמנות: ממשיך פריט ריק, והתשובה תהיה \"אין עדיין הזמנות\".", "פתקית 9"),
+        at(2720, 0, "### 9. מוצר וכמות\n**Edit Fields** משאיר מכל הזמנה רק את **Product** ואת **Quantity**.",
+           "פתקית 10"),
+        at(3060, 0, "### 10. כמות לפי מוצר\n**Summarize** מחבר את הכמויות **לכל מוצר** (Split by Product).",
+           "פתקית 11"),
+        at(3400, 0, "### 11. מיון לפי כמות\n**Sort**: המוצר עם הכי הרבה יחידות ראשון.", "פתקית 12"),
+        at(3740, 0, "### 12. המוצר המוביל\n**Limit**: לוקח רק את הראשון.", "פתקית 13"),
+        at(4080, 0, "### 13. סוכן המנהל\n**LLM Chain** בלי כלים: מקבל את המספרים (בשקלים), את המוצר המוביל ואת "
+                    "השאלה, ומנסח תשובה קצרה. ההנחיות ב-**System Message**.\n\n**3 ניסיונות**.", "פתקית 14"),
+        at(4420, 0, "### 14. מטלגרם?\n**IF** לפי מקור השאלה:\n- **true**: תשובה בטלגרם\n- **false**: חזרה "
+                    "לאפליקציה", "פתקית 15"),
+        at(4760, 0, "### 15. תשובה בטלגרם\nשולח את התשובה לבעל העסק.\n\n**3 ניסיונות** בכשל.", "פתקית 16"),
+        at(4760, 640, "### החזרה לאפליקציה\n**No Operation**: הצומת האחרון, ולכן התשובה שלו (**text**) חוזרת "
+                      "ל-WF13.", "פתקית 17", 7, 220),
+        at(4080, 640, "### מודל OpenAI\n**gpt-4.1-mini** עם Temperature 0.2, כדי להיצמד למספרים.",
+           "פתקית 18", 6, 180),
     ]
     c = {}
     link(c, "הודעה מהמנהל", "בעל העסק?")
     link(c, "בעל העסק?", "השאלה", 0)
     link(c, "שאלה מהאפליקציה", "השאלה")
-    chain = ["השאלה", "חשבוניות אחרונות", "נתונים לכל חשבונית", "סיכום", "סוכן המנהל", "מטלגרם?"]
+    chain = ["השאלה", "חשבוניות אחרונות", "נתונים לכל חשבונית", "סיכום", "הזמנות אחרונות", "שורה לכל הזמנה",
+             "מוצר וכמות", "כמות לפי מוצר", "מיון לפי כמות", "המוצר המוביל", "סוכן המנהל", "מטלגרם?"]
     for a, b in zip(chain, chain[1:]):
         link(c, a, b)
     link(c, "מטלגרם?", "תשובה בטלגרם", 0)

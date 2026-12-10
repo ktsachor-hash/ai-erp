@@ -445,7 +445,9 @@ function ddmmyyyy(value) {
   const p = n => String(n).padStart(2, "0");
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
-const thisMonth = value => { const d = new Date(value), n = new Date(); return !isNaN(d) && d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear(); };
+// back = 1: החודש שעבר
+const thisMonth = (value, back = 0) => { const d = new Date(value), n = new Date(); n.setDate(1); n.setMonth(n.getMonth() - back);
+  return !isNaN(d) && d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear(); };
 const customerName = id => (data.Customers || []).find(c => c.CustomerId === id)?.Name;
 function nextId(table, field, prefix) {
   const max = Math.max(0, ...(data[table] || []).map(r => parseInt(String(r[field] || "").replace(/\D/g, ""), 10) || 0));
@@ -462,8 +464,9 @@ function invoiceFigures(inv) {
   const sum = list => list.reduce((s, i) => s + (Number(i.Total) || 0), 0);
   const revenue = inv.filter(i => ["Issued", "Paid"].includes(i.Status));
   const month = revenue.filter(i => thisMonth(i.Created));
+  const last = revenue.filter(i => thisMonth(i.Created, 1));
   const open = inv.filter(i => i.Status === "Issued");
-  return { count: inv.length, revenue: sum(revenue), month: sum(month), monthCount: month.length,
+  return { count: inv.length, revenue: sum(revenue), month: sum(month), monthCount: month.length, lastMonth: sum(last),
            unpaid: sum(open), unpaidCount: open.length };
 }
 
@@ -561,11 +564,17 @@ function demoApi({ action, table, payload, message }) {
 function demoReply(q) {
   const f = invoiceFigures(demo.Invoices);
   if (/לא שול|חוב|פתוח/.test(q)) return `עוד לא שולמו ${money(f.unpaid)}, ב-${f.unpaidCount} חשבוניות.`;
+  if (/שעבר|קודם/.test(q)) return `הכנסות החודש שעבר: ${money(f.lastMonth)}.`;
+  if (/מוצר|נמכר|מוביל/.test(q)) {
+    const qty = {}; demo.Orders.forEach(o => { qty[o.Product] = (qty[o.Product] || 0) + Number(o.Quantity || 0); });
+    const [name, n] = Object.entries(qty).sort((a, b) => b[1] - a[1])[0] || [];
+    return name ? `המוצר הנמכר ביותר: ${name} (${n} יחידות).` : "אין עדיין הזמנות.";
+  }
   if (/החודש/.test(q)) return `הכנסות החודש: ${money(f.month)}.`;
   if (/שול/.test(q)) return `שולם עד כה: ${money(f.revenue - f.unpaid)}.`;
   if (/הכנס|מכיר|כסף/.test(q)) return `סך ההכנסות: ${money(f.revenue)}, מתוכן החודש ${money(f.month)}. עוד לא שולם ${money(f.unpaid)}.`;
   if (/חשבוניות/.test(q)) return `יש ${f.count} חשבוניות, ${f.unpaidCount} מהן עוד לא שולמו.`;
-  return "אני עונה על הכנסות, הכנסות החודש, מה שולם ומה לא, ומספר החשבוניות.";
+  return "אני עונה על הכנסות, הכנסות החודש והחודש שעבר, מה שולם ומה לא, מספר החשבוניות והמוצר הנמכר ביותר.";
 }
 
 async function loadAll() {
@@ -838,7 +847,7 @@ async function ask(message) {
   catch (err) { waiting.classList.remove("typing"); waiting.removeAttribute("aria-label"); waiting.textContent = err.message; waiting.classList.add("err"); }
   log.scrollTop = log.scrollHeight;
 }
-$("suggest").replaceChildren(...["מה ההכנסות החודש?", "כמה לא שולם?", "כמה חשבוניות יש?"].map(q =>
+$("suggest").replaceChildren(...["מה ההכנסות החודש?", "כמה הכנסתי בחודש שעבר?", "איזה מוצר הכי נמכר?", "כמה לא שולם?"].map(q =>
   el("button", { type: "button", onclick: () => ask(q) }, q)));
 $("chat-form").addEventListener("submit", e => {
   e.preventDefault();
