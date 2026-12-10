@@ -1151,13 +1151,108 @@ def wf13():
     link(c, "שאלה לסוכן המנהל", "תשובת הצ׳אט")
     return workflow("aierpWF130000001", "WF13 — שער האפליקציה (Webhook)", nodes, c)
 
+# ---------------------------------------------------------------- WF2 public webhook for the store site
+SITE_ORIGIN = "SITE_ORIGIN"  # real value: build/local.json (e.g. https://<user>.github.io)
+LEAD_FIELDS = [("Name", text_js("name")), ("Email", text_js("email", True)), ("Company", text_js("company")),
+               ("Interest", text_js("product"))]
+LEAD_CHECKS = [(f"{text_js('website')} === ''", "הבקשה לא תקינה"),  # honeypot: a person never fills it
+               (between("name", 2, 100), "שם באורך 2 עד 100 תווים"),
+               (f"{SAFE_EMAIL}.test({text_js('email', True)}) && {text_js('email')}.length <= 120", "כתובת אימייל תקינה"),
+               (f"{text_js('company')}.length <= 100", "שם חברה עד 100 תווים"),
+               (between("product", 1, 100), "בחרו מוצר")]
+
+
+def wf2():
+    action = "$json.body?.action"
+    error = ("={{ " + action + " === 'products' ? '' : " + action + " === 'lead' ? (" + check_chain(LEAD_CHECKS) + ")"
+             " : 'פעולה לא מוכרת' }}")
+    api = "https://api.airtable.com/v0/" + BASE + "/"
+
+    def respond(name, pos, body, code=200):
+        return node(name, "n8n-nodes-base.respondToWebhook", 1.1, pos,
+                    {"respondWith": "json", "responseBody": body, "options": {"responseCode": code}})
+
+    def rule(value):
+        conds = ([{"id": "bad", "leftValue": "={{ $json.error }}", "rightValue": "",
+                   "operator": {"type": "string", "operation": "notEmpty", "singleValue": True}}] if value == "invalid" else
+                 [{"id": "ok", "leftValue": "={{ $json.error }}", "rightValue": "",
+                   "operator": {"type": "string", "operation": "empty", "singleValue": True}},
+                  {"id": value, "leftValue": "={{ $json.action }}", "rightValue": value,
+                   "operator": {"type": "string", "operation": "equals"}}])
+        return {"conditions": {"options": {"caseSensitive": True, "leftValue": "", "typeValidation": "strict", "version": 2},
+                               "conditions": conds, "combinator": "and"}, "renameOutput": True, "outputKey": value}
+
+    airtable = {"authentication": "predefinedCredentialType", "nodeCredentialType": "airtableTokenApi"}
+    shown = "{ Name: r.fields.Name ?? '', Category: r.fields.Category ?? '', Price: Number(r.fields.Price ?? 0), " \
+            "Description: r.fields.Description ?? '', InStock: !!r.fields.InStock }"
+    nodes = [
+        node("בקשה מהאתר", "n8n-nodes-base.webhook", 2, (0, 0),
+             {"httpMethod": "POST", "path": "ai-erp-site", "responseMode": "responseNode",
+              "options": {"allowedOrigins": SITE_ORIGIN}}, webhookId="aierp-wf2-site-webhook"),
+        fields("בדיקת הבקשה", (340, 0), [
+            ("action", "={{ String(" + action + " ?? '') }}", "string"),
+            ("lead", "={{ " + js_obj(LEAD_FIELDS) + " }}", "object"),
+            ("error", error, "string"),
+        ]),
+        node("לפי פעולה", "n8n-nodes-base.switch", 3.2, (680, 0),
+             {"rules": {"values": [rule("products"), rule("lead"), rule("invalid")]}, "options": {}}),
+        node("קריאת מוצרים", "n8n-nodes-base.httpRequest", 4.2, (1020, 0),
+             {"url": api + "Products", **airtable, "sendQuery": True,
+              "queryParameters": {"parameters": [{"name": "maxRecords", "value": "100"},
+                                                 {"name": "sort[0][field]", "value": "Name"}]},
+              "options": {}}, AIRTABLE, **RETRY),
+        respond("החזרת מוצרים", (1360, 0),
+                "={{ { ok: true, products: ($json.records ?? []).map(r => (" + shown + ")) } }}"),
+        node("יצירת ליד", "n8n-nodes-base.httpRequest", 4.2, (1020, 700),
+             {"method": "POST", "url": api + LEADS, **airtable, "sendBody": True, "specifyBody": "json",
+              "jsonBody": "={{ JSON.stringify({ fields: $('בדיקת הבקשה').first().json.lead, typecast: true }) }}",
+              "options": {}}, AIRTABLE, **RETRY),
+        respond("אישור", (1360, 700), "={{ { ok: true } }}", 201),
+        respond("בקשה לא תקינה", (1020, 1400), "={{ { ok: false, error: $json.error } }}", 400),
+        sticky("הסבר כללי", (-60, -400),
+               "## WF2 — שער האתר (Webhook ציבורי)\n**מה עושה:** אתר החנות קורא כאן את המוצרים ושולח טופס "
+               "\"אני מעוניין/ת\". הליד נכנס ל-**Leads**, ומשם WF3 ו-WF4a ממשיכים כרגיל.\n\n"
+               "**אבטחה:** האתר ציבורי ולכן **אין סוד**. במקומו: רק 2 פעולות, מוצרים בלי שדות פנימיים, "
+               "ליד עם בדיקת שדות ומלכודת לבוטים, ו-CORS רק לכתובת האתר.\n\n**שגיאות:** 3 ניסיונות בכל קריאה. "
+               "כשל עובר ל-WF-Error, והאתר מקבל שגיאה כללית.", 760, 370, 4),
+        sticky("פתקית הרשאות", (760, -400),
+               "### מה מותר\n- **products**: Name, Category, Price, Description, InStock. בלי מזהי רשומות ובלי "
+               "שדות אחרים.\n- **lead**: שם, אימייל, חברה, מוצר. נכתב רק ל-Leads, בלי Status (WF3 קובע).\n\n"
+               "אין קריאה של לידים, לקוחות, הזמנות או חשבוניות. אין עדכון ואין מחיקה.", 420, 370, 5),
+        at(0, 0, "### 1. בקשה מהאתר\n**Webhook** (POST, נתיב **ai-erp-site**).\n\n**CORS:** רק מכתובת האתר "
+                 "(**SITE_ORIGIN** ב-local.json).\n\nבלי סוד: האתר ציבורי וכל סוד בו היה גלוי.", "פתקית 1", 7, 340),
+        at(340, 0, "### 2. בדיקת הבקשה\n**Edit Fields** (בלי קוד):\n- **error**: הסיבה לדחייה, או ריק\n"
+                   "- **lead**: רק 4 השדות המותרים, אחרי ניקוי\n\nשדה **website** הוא מלכודת: אדם לא רואה אותו, "
+                   "ובוט שממלא אותו נדחה.", "פתקית 2", 7, 340),
+        at(680, 0, "### 3. לפי פעולה\n**Switch**: בקשה תקינה הולכת ל-**products** או ל-**lead**. בקשה עם error "
+                   "הולכת ל-**invalid**.", "פתקית 3", 7, 340),
+        at(1020, 0, "### products: קריאת מוצרים\n**HTTP Request** ל-Airtable (טבלת Products), עד 100, לפי שם.\n\n"
+                    "**3 ניסיונות**.", "פתקית 4", 7, 340),
+        at(1360, 0, "### products: החזרת מוצרים\n**Respond to Webhook** מחזיר `{ ok, products }`, ובכל מוצר "
+                    "**רק** 5 השדות הציבוריים.", "פתקית 5", 7, 340),
+        at(1020, 700, "### lead: יצירת ליד\n**HTTP Request** שיוצר רשומה ב-**Leads** עם השדות שעברו בדיקה. "
+                      "המוצר נשמר בשדה **Interest**.\n\nWF3 מזהה את הליד תוך דקה. **3 ניסיונות**.", "פתקית 6", 7, 340),
+        at(1360, 700, "### lead: אישור\nמחזיר 201 `{ ok: true }`, בלי מזהה הרשומה.", "פתקית 7", 7, 340),
+        at(1020, 1400, "### טיפול בשגיאה: בקשה לא תקינה\nתשובת **400** עם הסיבה בעברית, כדי שהאתר יציג אותה.",
+           "פתקית 8", 3, 220),
+    ]
+    c = {}
+    link(c, "בקשה מהאתר", "בדיקת הבקשה")
+    link(c, "בדיקת הבקשה", "לפי פעולה")
+    for i, target in enumerate(["קריאת מוצרים", "יצירת ליד", "בקשה לא תקינה"]):
+        link(c, "לפי פעולה", target, i)
+    link(c, "קריאת מוצרים", "החזרת מוצרים")
+    link(c, "יצירת ליד", "אישור")
+    return workflow("aierpWF200000001", "WF2 — שער האתר (Webhook ציבורי)", nodes, c)
+
+
 if __name__ == "__main__":
     # workflows/ keeps placeholders (safe to commit); build/out/ gets real values from build/local.json, for import.
     here = Path(__file__).resolve().parent
     local_file = here / "local.json"
     local = json.loads(local_file.read_text(encoding="utf-8")) if local_file.exists() else {}
     OUT.mkdir(exist_ok=True)
-    for filename, wf in (("WF-Error.json", wf_error()), ("WF1.json", wf1()), ("WF3.json", wf3()),
+    for filename, wf in (("WF-Error.json", wf_error()), ("WF1.json", wf1()), ("WF2.json", wf2()), ("WF3.json", wf3()),
                          ("WF4a.json", wf4a()), ("WF4b.json", wf4b()), ("WF5.json", wf5()), ("WF5b.json", wf5b()),
                          ("WF6.json", wf6()),
                          ("WF7.json", wf7()), ("WF8.json", wf8("DRIVE_FOLDER_ID")), ("WF9.json", wf9()),

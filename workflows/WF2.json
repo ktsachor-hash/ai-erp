@@ -1,0 +1,531 @@
+{
+  "id": "aierpWF200000001",
+  "name": "WF2 — שער האתר (Webhook ציבורי)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "abdfb390-187d-5fa5-a392-dca98d530bca",
+      "name": "בקשה מהאתר",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-erp-site",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "SITE_ORIGIN"
+        }
+      },
+      "webhookId": "aierp-wf2-site-webhook"
+    },
+    {
+      "id": "ba94adee-f34b-57e9-900f-72e87dbe5182",
+      "name": "בדיקת הבקשה",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "action",
+              "value": "={{ String($json.body?.action ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "lead",
+              "value": "={{ { Name: (['string', 'number'].includes(typeof $json.body?.payload?.name) ? String($json.body?.payload?.name) : '').trim(), Email: (['string', 'number'].includes(typeof $json.body?.payload?.email) ? String($json.body?.payload?.email) : '').trim().toLowerCase(), Company: (['string', 'number'].includes(typeof $json.body?.payload?.company) ? String($json.body?.payload?.company) : '').trim(), Interest: (['string', 'number'].includes(typeof $json.body?.payload?.product) ? String($json.body?.payload?.product) : '').trim() } }}",
+              "type": "object"
+            },
+            {
+              "id": "f2",
+              "name": "error",
+              "value": "={{ $json.body?.action === 'products' ? '' : $json.body?.action === 'lead' ? (!((['string', 'number'].includes(typeof $json.body?.payload?.website) ? String($json.body?.payload?.website) : '').trim() === '') ? 'הבקשה לא תקינה' : !((['string', 'number'].includes(typeof $json.body?.payload?.name) ? String($json.body?.payload?.name) : '').trim().length >= 2 && (['string', 'number'].includes(typeof $json.body?.payload?.name) ? String($json.body?.payload?.name) : '').trim().length <= 100) ? 'שם באורך 2 עד 100 תווים' : !(/^[^\\s@'\"\\\\]+@[^\\s@'\"\\\\]+\\.[a-z]{2,}$/.test((['string', 'number'].includes(typeof $json.body?.payload?.email) ? String($json.body?.payload?.email) : '').trim().toLowerCase()) && (['string', 'number'].includes(typeof $json.body?.payload?.email) ? String($json.body?.payload?.email) : '').trim().length <= 120) ? 'כתובת אימייל תקינה' : !((['string', 'number'].includes(typeof $json.body?.payload?.company) ? String($json.body?.payload?.company) : '').trim().length <= 100) ? 'שם חברה עד 100 תווים' : !((['string', 'number'].includes(typeof $json.body?.payload?.product) ? String($json.body?.payload?.product) : '').trim().length >= 1 && (['string', 'number'].includes(typeof $json.body?.payload?.product) ? String($json.body?.payload?.product) : '').trim().length <= 100) ? 'בחרו מוצר' : '') : 'פעולה לא מוכרת' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cac3e871-cb42-52a8-9905-f750983a8ce6",
+      "name": "לפי פעולה",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ok",
+                    "leftValue": "={{ $json.error }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  },
+                  {
+                    "id": "products",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "products",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "products"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ok",
+                    "leftValue": "={{ $json.error }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  },
+                  {
+                    "id": "lead",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "lead"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bad",
+                    "leftValue": "={{ $json.error }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "invalid"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fcd96801-10d0-5af6-b8e7-c5725f211ebb",
+      "name": "קריאת מוצרים",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.airtable.com/v0/app3ZpR77uY7A3LrF/Products",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "maxRecords",
+              "value": "100"
+            },
+            {
+              "name": "sort[0][field]",
+              "value": "Name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "e79a00da-c4af-50fa-a4db-56261ea64698",
+      "name": "החזרת מוצרים",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, products: ($json.records ?? []).map(r => ({ Name: r.fields.Name ?? '', Category: r.fields.Category ?? '', Price: Number(r.fields.Price ?? 0), Description: r.fields.Description ?? '', InStock: !!r.fields.InStock })) } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "d8474ea6-52b2-50a3-a57f-67476d966363",
+      "name": "יצירת ליד",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        700
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.airtable.com/v0/app3ZpR77uY7A3LrF/tbl4V9URKy0FMUZ89",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ fields: $('בדיקת הבקשה').first().json.lead, typecast: true }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "499b0e2c-38b3-569d-9366-c261a17f575a",
+      "name": "אישור",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        700
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true } }}",
+        "options": {
+          "responseCode": 201
+        }
+      }
+    },
+    {
+      "id": "32cadeb0-e325-52e6-9c7b-6378141bbac9",
+      "name": "בקשה לא תקינה",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        1400
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: $json.error } }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "678d57b6-6300-534b-8609-509e42e5de2e",
+      "name": "הסבר כללי",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -400
+      ],
+      "parameters": {
+        "content": "## WF2 — שער האתר (Webhook ציבורי)\n**מה עושה:** אתר החנות קורא כאן את המוצרים ושולח טופס \"אני מעוניין/ת\". הליד נכנס ל-**Leads**, ומשם WF3 ו-WF4a ממשיכים כרגיל.\n\n**אבטחה:** האתר ציבורי ולכן **אין סוד**. במקומו: רק 2 פעולות, מוצרים בלי שדות פנימיים, ליד עם בדיקת שדות ומלכודת לבוטים, ו-CORS רק לכתובת האתר.\n\n**שגיאות:** 3 ניסיונות בכל קריאה. כשל עובר ל-WF-Error, והאתר מקבל שגיאה כללית.",
+        "width": 760,
+        "height": 370,
+        "color": 4
+      }
+    },
+    {
+      "id": "f7578f84-d0c2-57f5-8227-6fe558585724",
+      "name": "פתקית הרשאות",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        760,
+        -400
+      ],
+      "parameters": {
+        "content": "### מה מותר\n- **products**: Name, Category, Price, Description, InStock. בלי מזהי רשומות ובלי שדות אחרים.\n- **lead**: שם, אימייל, חברה, מוצר. נכתב רק ל-Leads, בלי Status (WF3 קובע).\n\nאין קריאה של לידים, לקוחות, הזמנות או חשבוניות. אין עדכון ואין מחיקה.",
+        "width": 420,
+        "height": 370,
+        "color": 5
+      }
+    },
+    {
+      "id": "9b213448-a87a-5ede-8c14-9b3fadc74f26",
+      "name": "פתקית 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        180
+      ],
+      "parameters": {
+        "content": "### 1. בקשה מהאתר\n**Webhook** (POST, נתיב **ai-erp-site**).\n\n**CORS:** רק מכתובת האתר (**SITE_ORIGIN** ב-local.json).\n\nבלי סוד: האתר ציבורי וכל סוד בו היה גלוי.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "35f4e10d-8ab1-59d5-bc3f-dbe245372a7a",
+      "name": "פתקית 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        180
+      ],
+      "parameters": {
+        "content": "### 2. בדיקת הבקשה\n**Edit Fields** (בלי קוד):\n- **error**: הסיבה לדחייה, או ריק\n- **lead**: רק 4 השדות המותרים, אחרי ניקוי\n\nשדה **website** הוא מלכודת: אדם לא רואה אותו, ובוט שממלא אותו נדחה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "484b1f6b-7126-5d3e-9572-58f90b935329",
+      "name": "פתקית 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        180
+      ],
+      "parameters": {
+        "content": "### 3. לפי פעולה\n**Switch**: בקשה תקינה הולכת ל-**products** או ל-**lead**. בקשה עם error הולכת ל-**invalid**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bb629615-44ea-5bf9-91a3-28169403815b",
+      "name": "פתקית 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        180
+      ],
+      "parameters": {
+        "content": "### products: קריאת מוצרים\n**HTTP Request** ל-Airtable (טבלת Products), עד 100, לפי שם.\n\n**3 ניסיונות**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "bc1ed490-d511-5642-aaf6-0f6f7321b97c",
+      "name": "פתקית 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        180
+      ],
+      "parameters": {
+        "content": "### products: החזרת מוצרים\n**Respond to Webhook** מחזיר `{ ok, products }`, ובכל מוצר **רק** 5 השדות הציבוריים.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "200b5728-743b-591c-899d-770f710a9782",
+      "name": "פתקית 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        880
+      ],
+      "parameters": {
+        "content": "### lead: יצירת ליד\n**HTTP Request** שיוצר רשומה ב-**Leads** עם השדות שעברו בדיקה. המוצר נשמר בשדה **Interest**.\n\nWF3 מזהה את הליד תוך דקה. **3 ניסיונות**.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "ea32c27b-55da-588e-bd44-e58c7660812f",
+      "name": "פתקית 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        880
+      ],
+      "parameters": {
+        "content": "### lead: אישור\nמחזיר 201 `{ ok: true }`, בלי מזהה הרשומה.",
+        "width": 300,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "9c302c10-65ed-55bf-9a8c-f460df15d21a",
+      "name": "פתקית 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        1580
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: בקשה לא תקינה\nתשובת **400** עם הסיבה בעברית, כדי שהאתר יציג אותה.",
+        "width": 300,
+        "height": 220,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "בקשה מהאתר": {
+      "main": [
+        [
+          {
+            "node": "בדיקת הבקשה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "בדיקת הבקשה": {
+      "main": [
+        [
+          {
+            "node": "לפי פעולה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "לפי פעולה": {
+      "main": [
+        [
+          {
+            "node": "קריאת מוצרים",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "יצירת ליד",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "בקשה לא תקינה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "קריאת מוצרים": {
+      "main": [
+        [
+          {
+            "node": "החזרת מוצרים",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "יצירת ליד": {
+      "main": [
+        [
+          {
+            "node": "אישור",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "errorWorkflow": "aierpWFerror0001"
+  },
+  "tags": [
+    {
+      "id": "aierpTag00000001",
+      "name": "AI-ERP"
+    }
+  ]
+}

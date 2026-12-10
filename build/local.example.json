@@ -2,5 +2,6 @@
   "OWNER_CHAT_ID": "",
   "https://YOUR-CLUSTER.qdrant.io": "",
   "DRIVE_FOLDER_ID": "",
-  "APP_SECRET_CRED_ID": ""
+  "APP_SECRET_CRED_ID": "",
+  "SITE_ORIGIN": ""
 }
