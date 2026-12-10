@@ -188,7 +188,8 @@ def wf8(folder_id):
     html = TEMPLATE.read_text(encoding="utf-8")
     f = "($json.fields ?? $json)"
     money = lambda key: "{{ Number(" + f + "." + key + " ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}"
-    date = "{{ DateTime.fromISO($json.createdTime ?? " + f + ".Created).setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy') }}"
+    created = "DateTime.fromISO($json.createdTime ?? " + f + ".Created).setZone('Asia/Jerusalem')"
+    date = "{{ " + created + ".toFormat('dd/MM/yyyy') }}"
     rate = "{{ Math.round(Number(" + f + ".VatAmount ?? 0) / Number(" + f + ".Amount || 1) * 100) }}"
     for key, value in {
         "__NUMBER__": "{{ " + f + ".InvoiceNumber }}",
@@ -198,78 +199,136 @@ def wf8(folder_id):
     }.items():
         html = html.replace(key, value)
     built = "$('בניית HTML').item.json"
+
+    def found_or_created(search, create):
+        """The folder id: from the create node if it ran, else from the search. One invoice per run."""
+        return (f"($('{create}').isExecuted ? $('{create}').first().json.id : $('{search}').first().json.files[0].id)")
+    year_id = found_or_created("תיקיית השנה", "יצירת תיקיית שנה")
+    month_id = found_or_created("תיקיית החודש", "יצירת תיקיית חודש")
     body = ("=--aierp\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"
-            "{\"name\": \"{{ $json.fileName }} (מקור)\", \"mimeType\": \"application/vnd.google-apps.document\", "
-            f"\"parents\": [\"{folder_id}\"]}}\r\n"
-            "--aierp\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n{{ $json.html }}\r\n--aierp--")
+            "{\"name\": \"{{ " + built + ".fileName }} (מקור)\", \"mimeType\": \"application/vnd.google-apps.document\", "
+            "\"parents\": [\"{{ " + month_id + " }}\"]}\r\n"
+            "--aierp\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n{{ " + built + ".html }}\r\n--aierp--")
     on_error = {**RETRY, "onError": "continueErrorOutput"}
+    drive = {"authentication": "predefinedCredentialType", "nodeCredentialType": "googleDriveOAuth2Api"}
+    folder_mime = "application/vnd.google-apps.folder"
+
+    def find_folder(name, pos, title, parent):
+        q = ("={{ \"name = '\" + " + title + " + \"' and '\" + " + parent + " + \"' in parents and mimeType = '"
+             + folder_mime + "' and trashed = false\" }}")
+        return node(name, "n8n-nodes-base.httpRequest", 4.2, pos,
+                    {"url": "https://www.googleapis.com/drive/v3/files", **drive, "sendQuery": True,
+                     "queryParameters": {"parameters": [{"name": "q", "value": q}, {"name": "fields", "value": "files(id)"},
+                                                        {"name": "orderBy", "value": "createdTime"},
+                                                        {"name": "pageSize", "value": "1"}]},
+                     "options": {}}, DRIVE, **on_error)
+
+    def make_folder(name, pos, title, parent):
+        return node(name, "n8n-nodes-base.httpRequest", 4.2, pos,
+                    {"method": "POST", "url": "https://www.googleapis.com/drive/v3/files", **drive,
+                     "sendBody": True, "specifyBody": "json",
+                     "jsonBody": "={{ JSON.stringify({ name: " + title + ", mimeType: '" + folder_mime + "', parents: ["
+                                 + parent + "] }) }}", "options": {}}, DRIVE, **on_error)
+
     nodes = [
         node("כל דקה", "n8n-nodes-base.scheduleTrigger", 1.2, (0, 0),
              {"rule": {"interval": [{"field": "minutes", "minutesInterval": 1}]}}),
         node("חשבוניות בתור", "n8n-nodes-base.airtable", 2.1, (340, 0),
              {"operation": "search", "base": rid(BASE), "table": rid(INVOICES),
-              "filterByFormula": "AND({Status}='Queued', {PdfUrl}='')", "options": {}}, AIRTABLE, **RETRY),
+              "filterByFormula": "AND({Status}='Queued', {PdfUrl}='')", "returnAll": False, "limit": 1,
+              "options": {}}, AIRTABLE, **RETRY),
         fields("בניית HTML", (680, 0), [
             ("recordId", "={{ $json.id }}", "string"),
             ("fileName", "={{ " + f + ".InvoiceNumber }}", "string"),
+            ("year", "={{ " + created + ".toFormat('yyyy') }}", "string"),
+            ("month", "={{ " + created + ".toFormat('MM') }}", "string"),
             ("html", "=" + html, "string"),
         ]),
-        node("יצירת מסמך בדרייב", "n8n-nodes-base.httpRequest", 4.2, (1020, 0),
+        find_folder("תיקיית השנה", (1020, 0), built + ".year", "'" + folder_id + "'"),
+        is_true("יש תיקיית שנה?", (1360, 0), "={{ ($json.files ?? []).length > 0 }}"),
+        make_folder("יצירת תיקיית שנה", (1360, 640), built + ".year", "'" + folder_id + "'"),
+        find_folder("תיקיית החודש", (1700, 0), built + ".month", year_id),
+        is_true("יש תיקיית חודש?", (2040, 0), "={{ ($json.files ?? []).length > 0 }}"),
+        make_folder("יצירת תיקיית חודש", (2040, 640), built + ".month", year_id),
+        node("יצירת מסמך בדרייב", "n8n-nodes-base.httpRequest", 4.2, (2380, 0),
              {"method": "POST",
-              "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
-              "authentication": "predefinedCredentialType", "nodeCredentialType": "googleDriveOAuth2Api",
+              "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", **drive,
               "sendBody": True, "contentType": "raw", "rawContentType": "multipart/related; boundary=aierp",
               "body": body, "options": {}}, DRIVE, **on_error),
-        node("המרה ל-PDF", "n8n-nodes-base.httpRequest", 4.2, (1360, 0),
-             {"url": "=https://www.googleapis.com/drive/v3/files/{{ $json.id }}/export?mimeType=application/pdf",
-              "authentication": "predefinedCredentialType", "nodeCredentialType": "googleDriveOAuth2Api",
+        node("המרה ל-PDF", "n8n-nodes-base.httpRequest", 4.2, (2720, 0),
+             {"url": "=https://www.googleapis.com/drive/v3/files/{{ $json.id }}/export?mimeType=application/pdf", **drive,
               "options": {"response": {"response": {"responseFormat": "file", "outputPropertyName": "data"}}}},
              DRIVE, **on_error),
-        node("העלאת PDF", "n8n-nodes-base.googleDrive", 3, (1700, 0),
-             {"name": "={{ " + built + ".fileName }}.pdf", "driveId": {"__rl": True, "mode": "list", "value": "My Drive"}, "folderId": rid(folder_id),
+        node("העלאת PDF", "n8n-nodes-base.googleDrive", 3, (3060, 0),
+             {"name": "={{ " + built + ".fileName }}.pdf", "driveId": {"__rl": True, "mode": "list", "value": "My Drive"},
+              "folderId": {"__rl": True, "mode": "id", "value": "={{ " + month_id + " }}"},
               "options": {}}, DRIVE, **on_error),
-        invoice_update("שמירת הקישור", (2040, 0), {
+        invoice_update("שמירת הקישור", (3400, 0), {
             "id": "={{ " + built + ".recordId }}",
             "PdfUrl": "=https://drive.google.com/file/d/{{ $json.id }}/view", "Status": "Issued"}),
-        invoice_update("סימון כשל בהפקה", (1360, 640),
+        invoice_update("סימון כשל בהפקה", (2720, 1300),
                        {"id": "={{ " + built + ".recordId }}", "Status": "PdfError"}),
-        telegram("התראה: ההפקה נכשלה", (1700, 640),
+        telegram("התראה: ההפקה נכשלה", (3060, 1300),
                  "=⚠️ הפקת מסמך החשבונית {{ " + built + ".fileName }} נכשלה אחרי 3 ניסיונות.\n"
                  "החשבונית סומנה PdfError. לניסיון נוסף: להחזיר את Status ל-Queued."),
-        sticky("הסבר כללי", (-60, -360),
-               "## WF8 — הפקת חשבונית PDF והעלאה לדרייב\n**מה עושה:** כל דקה לוקח את החשבוניות שבתור "
+        sticky("הסבר כללי", (-60, -400),
+               "## WF8 — הפקת חשבונית PDF והעלאה לדרייב\n**מה עושה:** כל דקה לוקח חשבונית אחת מהתור "
                "(Status = Queued), ממלא תבנית HTML בעברית, הופך אותה ל-PDF בעזרת Google Drive בלבד "
-               "(בלי שירות חיצוני), ושומר את הקישור ב-**PdfUrl**.\n\n**מה צריך:** Airtable, Google Drive, "
-               "בוט המנהל בטלגרם.", 760, 290, 4),
+               "(בלי שירות חיצוני), ושומר את הקישור ב-**PdfUrl**.\n\n**תיקיות:** שנה ובתוכה חודש "
+               "(למשל 2026/03), לפי תאריך החשבונית. החוק מחייב לשמור 7 שנים.\n\n**מה צריך:** Airtable, Google Drive, "
+               "בוט המנהל בטלגרם.", 760, 330, 4),
         sticky("פתקית 1", (-60, 180), "### 1. כל דקה\n**Schedule Trigger** מפעיל את התהליך פעם בדקה.", 300, 340),
         sticky("פתקית 2", (280, 180),
-               "### 2. חשבוניות בתור\nשולף מ-Airtable רק חשבוניות עם **Status = Queued** ובלי PdfUrl.\n\n"
-               "אם אין כאלה, התהליך נעצר כאן.", 300, 340),
+               "### 2. חשבוניות בתור\nשולף מ-Airtable **חשבונית אחת** עם **Status = Queued** ובלי PdfUrl.\n\n"
+               "אחת בכל דקה, כדי ששתי חשבוניות לא ייצרו שתי תיקיות לאותו חודש. אם אין, התהליך נעצר כאן.", 300, 340),
         sticky("פתקית 3", (620, 180),
                "### 3. בניית HTML\n**תבנית החשבונית** (עברית, מימין לשמאל). הנתונים נשתלים בתוך הסוגריים "
-               "המסולסלים.\n\nלשינוי העיצוב או פרטי העסק עורכים את תיבת הטקסט **html**.", 300, 340),
+               "המסולסלים. גם **year** ו-**month** לתיקייה.\n\nלשינוי העיצוב או פרטי העסק עורכים את תיבת הטקסט "
+               "**html**.", 300, 340),
         sticky("פתקית 4", (960, 180),
-               "### 4. יצירת מסמך בדרייב\n**HTTP Request** מעלה את ה-HTML לדרייב ומבקש להמיר אותו "
-               "ל-Google Doc.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.", 300, 340),
+               "### 4. תיקיית השנה\n**HTTP Request** ל-Drive: מחפש תיקייה בשם השנה (למשל **2026**) בתוך תיקיית "
+               "החשבוניות.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.", 300, 340),
         sticky("פתקית 5", (1300, 180),
-               "### 5. המרה ל-PDF\nמבקש מדרייב לייצא את המסמך כקובץ **PDF**.\n\n"
-               "**3 ניסיונות**. כשל עובר למסלול השגיאה.", 300, 340),
+               "### 5. יש תיקיית שנה?\n**IF**:\n- **true**: ממשיכים\n- **false**: יוצרים אותה (למטה)", 300, 340),
         sticky("פתקית 6", (1640, 180),
-               "### 6. העלאת PDF\nשומר את ה-PDF בתיקייה **AI-ERP Invoices** בדרייב, בשם מספר החשבונית.", 300, 340),
+               "### 6. תיקיית החודש\nאותו חיפוש, לתיקייה בשם החודש (**01** עד **12**) בתוך תיקיית השנה.\n\n"
+               "**3 ניסיונות**. כשל עובר למסלול השגיאה.", 300, 340),
         sticky("פתקית 7", (1980, 180),
-               "### 7. שמירת הקישור\nכותב ב-Airtable את הקישור לקובץ (**PdfUrl**) ומעדכן **Status = Issued**.", 300, 340),
-        sticky("פתקית 8", (1300, 820),
+               "### 7. יש תיקיית חודש?\n**IF**:\n- **true**: ממשיכים\n- **false**: יוצרים אותה (למטה)", 300, 340),
+        sticky("פתקית 8", (2320, 180),
+               "### 8. יצירת מסמך בדרייב\n**HTTP Request** מעלה את ה-HTML לתיקיית החודש ומבקש להמיר אותו "
+               "ל-Google Doc.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.", 300, 340),
+        sticky("פתקית 9", (2660, 180),
+               "### 9. המרה ל-PDF\nמבקש מדרייב לייצא את המסמך כקובץ **PDF**.\n\n"
+               "**3 ניסיונות**. כשל עובר למסלול השגיאה.", 300, 340),
+        sticky("פתקית 10", (3000, 180),
+               "### 10. העלאת PDF\nשומר את ה-PDF **בתיקיית החודש**, בשם מספר החשבונית.", 300, 340),
+        sticky("פתקית 11", (3340, 180),
+               "### 11. שמירת הקישור\nכותב ב-Airtable את הקישור לקובץ (**PdfUrl**) ומעדכן **Status = Issued**.", 300, 340),
+        sticky("פתקית 12", (1300, 820),
+               "### יצירת תיקיית שנה\n**HTTP Request** שיוצר את תיקיית השנה בתוך תיקיית החשבוניות. קורה פעם בשנה.\n\n"
+               "**3 ניסיונות**. כשל עובר למסלול השגיאה.", 300, 260),
+        sticky("פתקית 13", (1980, 820),
+               "### יצירת תיקיית חודש\nיוצר את תיקיית החודש בתוך תיקיית השנה. קורה פעם בחודש.\n\n"
+               "**3 ניסיונות**. כשל עובר למסלול השגיאה.", 300, 260),
+        sticky("פתקית 14", (2660, 1480),
                "### טיפול בשגיאה: סימון\n**Status = PdfError** מוציא את החשבונית מהתור, כדי שלא תנסה שוב ושוב "
                "בכל דקה.", 300, 220, 3),
-        sticky("פתקית 9", (1640, 820),
+        sticky("פתקית 15", (3000, 1480),
                "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם מספר החשבונית והוראה לניסיון חוזר.",
                300, 220, 3),
     ]
     c = {}
-    chain = ["כל דקה", "חשבוניות בתור", "בניית HTML", "יצירת מסמך בדרייב", "המרה ל-PDF", "העלאת PDF", "שמירת הקישור"]
+    chain = ["כל דקה", "חשבוניות בתור", "בניית HTML", "תיקיית השנה", "יש תיקיית שנה?", "תיקיית החודש",
+             "יש תיקיית חודש?", "יצירת מסמך בדרייב", "המרה ל-PDF", "העלאת PDF", "שמירת הקישור"]
     for a, b in zip(chain, chain[1:]):
         link(c, a, b)
-    for risky in ("יצירת מסמך בדרייב", "המרה ל-PDF", "העלאת PDF"):
+    link(c, "יש תיקיית שנה?", "יצירת תיקיית שנה", 1)
+    link(c, "יצירת תיקיית שנה", "תיקיית החודש")
+    link(c, "יש תיקיית חודש?", "יצירת תיקיית חודש", 1)
+    link(c, "יצירת תיקיית חודש", "יצירת מסמך בדרייב")
+    for risky in ("תיקיית השנה", "יצירת תיקיית שנה", "תיקיית החודש", "יצירת תיקיית חודש",
+                  "יצירת מסמך בדרייב", "המרה ל-PDF", "העלאת PDF"):
         link(c, risky, "סימון כשל בהפקה", 1)
     link(c, "סימון כשל בהפקה", "התראה: ההפקה נכשלה")
     return workflow("aierpWF800000001", "WF8 — הפקת חשבונית PDF והעלאה לדרייב", nodes, c)
