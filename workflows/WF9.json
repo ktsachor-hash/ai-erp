@@ -241,7 +241,7 @@
       ],
       "parameters": {
         "promptType": "define",
-        "text": "=נתונים על {{ $json.sum_Count }} החשבוניות האחרונות (עד 100), נכון ל-{{ $now.setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm') }}:\n- הכנסות (חשבוניות שהופקו, כולל ששולמו): {{ '₪' + Number($json.sum_Revenue ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}\n- הכנסות החודש: {{ '₪' + Number($json.sum_MonthRevenue ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}\n- לא שולם עדיין: {{ '₪' + Number($json.sum_Unpaid ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }} ב-{{ $json.sum_UnpaidCount }} חשבוניות\n\nשאלת המנהל: {{ $('השאלה').first().json.question }}",
+        "text": "=נתוני החשבוניות, נכון ל-{{ $now.setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm') }}:\n- מספר חשבוניות (כולל שנדחו): {{ $json.sum_Count }}\n- הכנסות (חשבוניות שהופקו, כולל ששולמו): {{ '₪' + Number($json.sum_Revenue ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}\n- הכנסות החודש: {{ '₪' + Number($json.sum_MonthRevenue ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}\n- לא שולם עדיין: {{ '₪' + Number($json.sum_Unpaid ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }} ב-{{ $json.sum_UnpaidCount }} חשבוניות\n\nשאלת המנהל: {{ $('השאלה').first().json.question }}",
         "messages": {
           "messageValues": [
             {

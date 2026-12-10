@@ -709,8 +709,9 @@ def wf9():
     revenue = f"['Issued', 'Paid'].includes({status})"
     sums = ["Count", "Revenue", "MonthRevenue", "Unpaid", "UnpaidCount"]
     asked = "$('השאלה').first().json"
-    prompt = ("=נתונים על {{ $json.sum_Count }} החשבוניות האחרונות (עד 100), נכון ל-"
+    prompt = ("=נתוני החשבוניות, נכון ל-"
               "{{ $now.setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm') }}:\n"
+              "- מספר חשבוניות (כולל שנדחו): {{ $json.sum_Count }}\n"
               "- הכנסות (חשבוניות שהופקו, כולל ששולמו): {{ " + money_js("$json.sum_Revenue") + " }}\n"
               "- הכנסות החודש: {{ " + money_js("$json.sum_MonthRevenue") + " }}\n"
               "- לא שולם עדיין: {{ " + money_js("$json.sum_Unpaid") + " }} ב-{{ $json.sum_UnpaidCount }} חשבוניות\n\n"
