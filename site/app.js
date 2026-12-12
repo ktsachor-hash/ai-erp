@@ -137,12 +137,13 @@ VIEWS[""] = main => {
     </section>
   </div>`;
   loadProducts().then(list => {
+    if (!$("home-cats")) return; // עברו לעמוד אחר לפני שהמוצרים נטענו
     const cats = categories(list);
     $("home-cats").innerHTML = cats.map(c => `<li><a href="#/catalog?cat=${encodeURIComponent(c)}">
       <img src="${imageFor("", c)}" alt="" width="400" height="300" loading="lazy">${esc(c)}
       <span class="n">${list.filter(p => p.Category === c).length} מוצרים</span></a></li>`).join("");
     $("home-feat").innerHTML = list.filter(p => p.InStock).slice(0, 4).map(card).join("") || `<li class="empty">בקרוב יגיעו מוצרים.</li>`;
-  }).catch(e => { $("home-cats").innerHTML = ""; $("home-feat").outerHTML = loadError(e.message); })
+  }).catch(e => { if ($("home-cats")) { $("home-cats").innerHTML = ""; $("home-feat").outerHTML = loadError(e.message); } })
     .finally(() => { $("home-cats") && $("home-cats").removeAttribute("aria-busy"); $("home-feat") && $("home-feat").removeAttribute("aria-busy"); });
   return "הבית";
 };
@@ -193,10 +194,11 @@ VIEWS.catalog = (main, params) => {
     state.cat = b.dataset.cat === state.cat ? "" : b.dataset.cat; draw();
   });
   loadProducts().then(list => {
+    if (!$("f-cats")) return; // עברו לעמוד אחר לפני שהמוצרים נטענו
     $("f-cats").innerHTML = ["", ...categories(list)].map(c =>
       `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c || "הכול")}</button>`).join("");
     draw();
-  }).catch(e => { $("count").textContent = ""; $("results").outerHTML = loadError(e.message); })
+  }).catch(e => { if ($("results")) { $("count").textContent = ""; $("results").outerHTML = loadError(e.message); } })
     .finally(() => $("results") && $("results").removeAttribute("aria-busy"));
   return state.cat || "כל המוצרים";
 };
