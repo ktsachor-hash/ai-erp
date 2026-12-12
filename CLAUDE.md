@@ -13,6 +13,7 @@
   הנחיות העיצוב ב-`docs/requirements.md` (Claymorphism, `#ED5416`, AA, ת"י 5568). Userway רק בהדגמה; הסוד ב-sessionStorage בלבד.
 - `docs/architecture.md` התרשים המלא, `docs/setup-live.md` מדריך חיבור חי, `docs/demo.md` תסריט הדגמה, `docs/gap-analysis.md` פערים מול הדרישות.
 - `build/server_*.py` כלי בדיקה שרצים רק על שרת ה-n8n של המשתמש.
+- `build_workflows.py --copy` יוצר עותק בדיקה ב-`build/out-copy/` (מזהים `aierpCP…`). `build/diff_live.py` משווה export מ-n8n לקובץ ב-`workflows/`. הכללים ב-`docs/review-copy.md`: רק סט אחד מפורסם בכל רגע.
 
 ## ערכים פרטיים
 

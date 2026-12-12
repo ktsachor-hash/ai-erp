@@ -156,6 +156,7 @@ build/              הסקריפט שבונה את ה-JSON, וכלי בדיקה 
 
 - [docs/architecture.md](docs/architecture.md): התרשים המלא של כל ה-workflows.
 - [docs/setup-live.md](docs/setup-live.md): חיבור ובדיקה חיה, צעד אחר צעד.
+- [docs/review-copy.md](docs/review-copy.md): עותק בדיקה של המערכת לשלב הכיוונון (`--copy`), וכלי ההשוואה `build/diff_live.py`.
 - [docs/demo.md](docs/demo.md): תסריט הדגמה של 5 דקות ורשימת צילומי מסך.
 - [docs/gap-analysis.md](docs/gap-analysis.md): כל דרישה, איפה היא ממומשת, ומה עוד חסר.
 - [docs/requirements.md](docs/requirements.md): הדרישות.
