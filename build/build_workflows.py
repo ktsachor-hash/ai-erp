@@ -1246,11 +1246,36 @@ def wf2():
     return workflow("aierpWF200000001", "WF2 — שער האתר (Webhook ציבורי)", nodes, c)
 
 
+def as_copy(wf):
+    """A test copy that can live next to the original on the same server (docs/review-copy.md).
+    New ids of the same length (aierpWF... -> aierpCP...), so every cross-workflow reference follows:
+    settings.errorWorkflow, Execute Workflow (WF13 -> WF9) and the order_lookup tool (WF5 -> WF5b)."""
+    wf = json.loads(json.dumps(wf, ensure_ascii=False).replace("aierpWF", "aierpCP"))
+    wf["name"] = "[עותק] " + wf["name"]
+    wf["tags"] = [{"id": "aierpTagCopy0001", "name": "AI-ERP copy"}]
+    for n in wf["nodes"]:
+        if "webhookId" in n:
+            n["webhookId"] += "-copy"
+        if n["type"] == "n8n-nodes-base.webhook":
+            n["parameters"]["path"] += "-copy"
+    return wf
+
+
 if __name__ == "__main__":
     # workflows/ keeps placeholders (safe to commit); build/out/ gets real values from build/local.json, for import.
+    # --copy: also build/out-copy/, a test copy with other ids, paths and tag (docs/review-copy.md).
+    import sys
+    copy = "--copy" in sys.argv[1:]
     here = Path(__file__).resolve().parent
     local_file = here / "local.json"
     local = json.loads(local_file.read_text(encoding="utf-8")) if local_file.exists() else {}
+    if copy and not local:
+        print("שימו לב: אין build/local.json, ולכן העותק נבנה עם מצייני מקום.")
+
+    def with_local(text):
+        for placeholder, value in local.items():
+            text = text.replace(placeholder, value)
+        return text
     OUT.mkdir(exist_ok=True)
     for filename, wf in (("WF-Error.json", wf_error()), ("WF1.json", wf1()), ("WF2.json", wf2()), ("WF3.json", wf3()),
                          ("WF4a.json", wf4a()), ("WF4b.json", wf4b()), ("WF5.json", wf5()), ("WF5b.json", wf5b()),
@@ -1260,8 +1285,10 @@ if __name__ == "__main__":
         text = json.dumps(wf, ensure_ascii=False, indent=2)
         (OUT / filename).write_text(text, encoding="utf-8")
         if local:
-            for placeholder, value in local.items():
-                text = text.replace(placeholder, value)
             (here / "out").mkdir(exist_ok=True)
-            (here / "out" / filename).write_text(text, encoding="utf-8")
+            (here / "out" / filename).write_text(with_local(text), encoding="utf-8")
+        if copy:
+            (here / "out-copy").mkdir(exist_ok=True)
+            (here / "out-copy" / filename).write_text(
+                with_local(json.dumps(as_copy(wf), ensure_ascii=False, indent=2)), encoding="utf-8")
         print(filename, len([n for n in wf["nodes"] if "stickyNote" not in n["type"]]), "nodes")
