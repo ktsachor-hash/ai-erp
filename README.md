@@ -3,8 +3,8 @@
 פרויקט גמר בקורס אוטומציה: מערכת ERP קטנה לעסק אלקטרוניקה ישראלי דמיוני, בנויה על **n8n**.
 חשבוניות, לידים, שירות לקוחות ודיווח למנהל רצים לבד, וסוכני AI עונים ללקוחות ולבעל העסק.
 
-**🔗 האפליקציה:** _(קישור יתווסף אחרי הפרסום)_ · **🛒 אתר החנות:** _(SITE_URL, קישור יתווסף אחרי הפרסום)_ ·
-**הדגמה בלי שרת:** אותם קישורים עם `?demo` בסוף.
+**🔗 האפליקציה:** [dashboard.html](https://ktsachor-hash.github.io/ai-erp/dashboard.html) · **🛒 אתר החנות:** [site](https://ktsachor-hash.github.io/ai-erp/site/) ·
+**הדגמה בלי שרת:** [אפליקציה](https://ktsachor-hash.github.io/ai-erp/dashboard.html?demo) · [אתר](https://ktsachor-hash.github.io/ai-erp/site/?demo)
 
 ![הדשבורד במצב הדגמה](docs/screenshots/app-dashboard.png)
 
