@@ -18,10 +18,6 @@
     document.head.appendChild(meta);
     if (demo) sessionStorage.removeItem("aierp.secret"); // מעבר להדגמה מוחק את הסוד
     localStorage.removeItem("aierp.secret");             // גרסה קודמת שמרה כאן: לא עוד
-    try { var a = JSON.parse(localStorage.getItem("aierp.a11y") || "{}");
-      if (a.scale) document.documentElement.style.fontSize = a.scale + "%";
-      ["contrast", "links", "still", "readable"].forEach(function (k) { if (a[k]) document.documentElement.classList.add("a11y-" + k); });
-    } catch (e) {}
   })();
 </script>
 <meta name="referrer" content="no-referrer">
@@ -184,7 +180,7 @@
   footer { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem 7rem; display: flex; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
   footer button, footer a { background: none; border: 0; padding: .3rem 0; color: var(--brand-800); text-decoration: underline; cursor: pointer; font-size: inherit; min-height: 2.75rem; display: inline-flex; align-items: center; }
 
-  /* ---------- צ׳אט (שמאל למטה; ימין למטה שמור לסרגל הנגישות) ---------- */
+  /* ---------- צ׳אט (שמאל למטה) ---------- */
   #chat-toggle { position: fixed; left: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 15; border-radius: 999px; padding: .75rem 1.2rem; }
   #chat { position: fixed; left: 1.25rem; bottom: 1.25rem; width: 24rem; height: min(36rem, 78vh); background: var(--surface); border-radius: var(--r-lg);
           box-shadow: 0 1.5rem 3rem rgba(110,39,9,.25); display: none; flex-direction: column; z-index: 30; overflow: hidden; }
@@ -206,25 +202,7 @@
   #chat form { display: flex; gap: .5rem; padding: .65rem; border-top: 1px solid var(--line); }
   #chat input { flex: 1; min-width: 0; }
 
-  /* ---------- סרגל נגישות מובנה (ימין למטה) ---------- */
-  #a11y-btn { position: fixed; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 40; width: 3.25rem; height: 3.25rem; border-radius: 50%;
-              font-size: 1.5rem; padding: 0; }
-  #a11y-panel { position: fixed; right: 1.25rem; bottom: 5.5rem; z-index: 41; width: 16rem; background: var(--surface); border-radius: var(--r-lg); padding: 1rem;
-                box-shadow: 0 1.5rem 3rem rgba(110,39,9,.25); animation: pop .2s var(--ease); }
-  #a11y-panel h2 { font-size: 1rem; margin: 0 0 .6rem; }
-  #a11y-panel .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
-  #a11y-panel .btn { font-size: .82rem; white-space: normal; text-align: center; padding: .45rem; }
-  #a11y-panel .btn[aria-pressed="true"] { background: var(--brand-700); color: #fff; }
-  #a11y-panel .wide { grid-column: 1 / -1; }
-
-  /* מצבי נגישות */
-  .a11y-contrast { --bg: #ffffff; --surface: #ffffff; --text: #000000; --muted: #222222; --line: #000000; --chip: #ffffff; --chip-ink: #000000;
-                   --brand-700: #7A2A07; --brand-800: #6E2709; --brand-50: #ffffff; --brand-100: #ffffff; --clay: 0 0 0 2px #000; --clay-in: inset 0 0 0 2px #000; }
-  .a11y-contrast .btn, .a11y-contrast nav button, .a11y-contrast .chip { box-shadow: 0 0 0 2px #000; }
-  .a11y-links a, .a11y-links nav button { text-decoration: underline !important; text-underline-offset: .2em; }
-  .a11y-links a { background: #FFF1A8; color: #000 !important; }
-  .a11y-readable body { font-family: Arial, Helvetica, sans-serif; letter-spacing: .02em; word-spacing: .08em; line-height: 1.8; }
-  .a11y-still *, .a11y-still *::before, .a11y-still *::after { animation: none !important; transition: none !important; }
+  /* מערכת פנימית: אין סרגל נגישות (הוא באתר הציבורי). מכבדים את הגדרת "הפחתת תנועה" של המכשיר. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }
@@ -259,8 +237,6 @@
     #chat { inset: 0; width: auto; height: auto; border-radius: 0; padding-top: env(safe-area-inset-top); }
     #chat-toggle { left: .75rem; bottom: calc(.9rem + env(safe-area-inset-bottom)); }
     #chat-toggle .txt { display: none; }
-    #a11y-btn { right: .75rem; bottom: calc(.9rem + env(safe-area-inset-bottom)); }
-    #a11y-panel { right: .75rem; left: .75rem; width: auto; bottom: 5rem; }
     dialog { padding: 1.15rem; }
     footer { padding: 0 .75rem 6rem; }
   }
@@ -294,21 +270,6 @@
   <form id="chat-form"><label for="chat-input" class="sr-only">שאלה לסוכן</label><input id="chat-input" maxlength="500" placeholder="שאלה לסוכן…" autocomplete="off"><button class="btn primary">שליחה</button></form>
 </section>
 
-<button class="btn primary" id="a11y-btn" type="button" aria-label="סרגל נגישות" aria-controls="a11y-panel" aria-expanded="false" hidden><span aria-hidden="true">♿</span></button>
-<section id="a11y-panel" aria-label="סרגל נגישות" hidden>
-  <h2>נגישות</h2>
-  <div class="grid2">
-    <button class="btn" type="button" data-a11y="bigger">הגדלת טקסט</button>
-    <button class="btn" type="button" data-a11y="smaller">הקטנת טקסט</button>
-    <button class="btn" type="button" data-a11y="contrast" aria-pressed="false">ניגודיות גבוהה</button>
-    <button class="btn" type="button" data-a11y="links" aria-pressed="false">הדגשת קישורים</button>
-    <button class="btn" type="button" data-a11y="readable" aria-pressed="false">גופן קריא</button>
-    <button class="btn" type="button" data-a11y="still" aria-pressed="false">עצירת אנימציות</button>
-    <button class="btn" type="button" data-a11y="reset">איפוס</button>
-    <button class="btn" type="button" data-a11y="statement">הצהרת נגישות</button>
-  </div>
-</section>
-
 <dialog id="settings" aria-labelledby="settings-title">
   <form method="dialog" id="settings-form" novalidate>
     <h2 id="settings-title">חיבור ל-n8n</h2>
@@ -337,13 +298,12 @@
   <h3>מה הונגש</h3>
   <ul>
     <li>ניווט מלא במקלדת, קישור "דילוג לתוכן" ומיקוד גלוי.</li>
-    <li>ניגודיות צבעים ברמת AA לכל הטקסט, ומצב ניגודיות גבוהה.</li>
+    <li>ניגודיות צבעים ברמת AA לכל הטקסט.</li>
     <li>תוויות לכל שדה, הודעות שגיאה בזמן ההקלדה, והכרזה על שינויים לקוראי מסך.</li>
-    <li>הגדלת טקסט עד 140%, גופן קריא, הדגשת קישורים ועצירת אנימציות. כיבוד הגדרת "הפחתת תנועה" של המכשיר.</li>
+    <li>הגדלת טקסט בזום של הדפדפן בלי שבירת התצוגה, וכיבוד הגדרת "הפחתת תנועה" של המכשיר.</li>
     <li>תצוגה מותאמת לטלפון ולטאבלט, בלי גלילה לרוחב.</li>
   </ul>
-  <h3>סרגל נגישות</h3>
-  <p>בפינה הימנית התחתונה יש סרגל נגישות מובנה: הגדלה והקטנה של טקסט, ניגודיות גבוהה, הדגשת קישורים, גופן קריא ועצירת אנימציות. הוא חלק מהמערכת עצמה, כי מטעמי אבטחה לא נטען בה קוד חיצוני.</p>
+  <p>זו מערכת פנימית לעובדים ולא אתר לקהל הרחב, ולכן אין בה סרגל נגישות. באתר החנות הציבורי יש סרגל נגישות.</p>
   <h3>מגבלות ידועות</h3>
   <p>תוכן שמוזן ע״י המשתמשים (שמות, תיאורים) מוצג כפי שהוזן. אם נתקלתם ברכיב לא נגיש, נשמח לשמוע.</p>
   <h3>רכז/ת הנגישות</h3>
@@ -831,7 +791,6 @@ $("chat-close").addEventListener("click", closeChat);
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (chat.classList.contains("open")) closeChat();
-  if (!$("a11y-panel").hidden) toggleA11y(false);
 });
 async function ask(message) {
   const log = $("chat-log");
@@ -852,39 +811,9 @@ $("chat-form").addEventListener("submit", e => {
   ask(message);
 });
 
-/* ---------- נגישות: הצהרה וסרגל מובנה ---------- */
+/* ---------- הצהרת נגישות ---------- */
 $("open-statement").addEventListener("click", () => $("statement").showModal());
 $("statement-close").addEventListener("click", () => $("statement").close());
-
-function toggleA11y(open) {
-  $("a11y-panel").hidden = !open; $("a11y-btn").setAttribute("aria-expanded", String(open));
-  if (open) $("a11y-panel").querySelector("button").focus();
-}
-function a11yState() { try { return JSON.parse(localStorage.getItem("aierp.a11y") || "{}"); } catch { return {}; } }
-function applyA11y(s) {
-  const root = document.documentElement;
-  root.style.fontSize = s.scale ? s.scale + "%" : "";
-  for (const k of ["contrast", "links", "readable", "still"]) {
-    root.classList.toggle("a11y-" + k, !!s[k]);
-    $("a11y-panel").querySelector(`[data-a11y="${k}"]`).setAttribute("aria-pressed", String(!!s[k]));
-  }
-  localStorage.setItem("aierp.a11y", JSON.stringify(s));
-}
-$("a11y-btn").addEventListener("click", () => toggleA11y($("a11y-panel").hidden));
-$("a11y-panel").addEventListener("click", e => {
-  const action = e.target.closest("[data-a11y]")?.dataset.a11y;
-  if (!action) return;
-  const s = a11yState();
-  if (action === "bigger") s.scale = Math.min(140, (s.scale || 100) + 10);
-  else if (action === "smaller") s.scale = Math.max(90, (s.scale || 100) - 10);
-  else if (action === "reset") return applyA11y({});
-  else if (action === "statement") { toggleA11y(false); return $("statement").showModal(); }
-  else s[action] = !s[action];
-  applyA11y(s);
-});
-
-$("a11y-btn").hidden = false;
-applyA11y(a11yState());
 
 render();
 if (DEMO || settings().url) loadAll();

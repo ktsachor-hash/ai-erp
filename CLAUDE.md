@@ -10,7 +10,7 @@
 - `templates/invoice.html` תבנית החשבונית. `docs/ai-electronics-faq.md` ו-`docs/policy-summary.md` מסמכי ה-RAG (WF6 קורא אותם).
 - `dashboard.html` אפליקציית הניהול. מדברת רק עם WF13. `?demo` = נתונים בדויים בלי שרת.
 - `site/` אתר החנות הציבורי (סטטי, בלי build). מדבר רק עם WF2 (בלי סוד). הגדרות ב-`site/config.js`; פלטה כחול ומנטה בראש `site/style.css`.
-  הנחיות העיצוב ב-`docs/requirements.md` (Claymorphism, `#ED5416`, AA, ת"י 5568). סרגל נגישות מובנה בלבד (בלי Userway, אין לו מסלול חינמי); הסוד ב-sessionStorage בלבד.
+  הנחיות העיצוב ב-`docs/requirements.md` (Claymorphism, `#ED5416`, AA, ת"י 5568). סרגל נגישות מובנה רק באתר (בלי Userway, אין לו מסלול חינמי); באפליקציה אין סרגל, כי היא מערכת פנימית; הסוד ב-sessionStorage בלבד.
 - `docs/architecture.md` התרשים המלא, `docs/setup-live.md` מדריך חיבור חי, `docs/demo.md` תסריט הדגמה, `docs/gap-analysis.md` פערים מול הדרישות.
 - `build/server_*.py` כלי בדיקה שרצים רק על שרת ה-n8n של המשתמש.
 - `build_workflows.py --copy` יוצר עותק בדיקה ב-`build/out-copy/` (מזהים `aierpCP…`). `build/diff_live.py` משווה export מ-n8n לקובץ ב-`workflows/`. הכללים ב-`docs/review-copy.md`: רק סט אחד מפורסם בכל רגע.
