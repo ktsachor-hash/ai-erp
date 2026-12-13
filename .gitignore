@@ -5,12 +5,24 @@
 !.gitignore
 !CLAUDE.md
 !README.md
-!ai-electronics-faq.md
+
 !dashboard.html
+!index.html
+!privacy.html
+!.nojekyll
+
+!site/
+!site/*.html
+!site/*.css
+!site/*.js
+!site/img/
+!site/img/*.svg
+!site/img/CREDITS.md
 
 !build/
 !build/*.py
 !build/local.example.json
+!build/layout.json
 
 !workflows/
 !workflows/*.json
@@ -25,3 +37,5 @@
 !app/**
 app/**/node_modules/
 app/**/.env*
+!docs/screenshots/
+!docs/screenshots/*.png

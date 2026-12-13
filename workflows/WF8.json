@@ -29,7 +29,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -45,6 +45,8 @@
           "value": "tblL1tMaEgYd06D7V"
         },
         "filterByFormula": "AND({Status}='Queued', {PdfUrl}='')",
+        "returnAll": false,
+        "limit": 1,
         "options": {}
       },
       "credentials": {
@@ -63,7 +65,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -83,6 +85,18 @@
             },
             {
               "id": "f2",
+              "name": "year",
+              "value": "={{ DateTime.fromISO($json.createdTime ?? ($json.fields ?? $json).Created).setZone('Asia/Jerusalem').toFormat('yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "month",
+              "value": "={{ DateTime.fromISO($json.createdTime ?? ($json.fields ?? $json).Created).setZone('Asia/Jerusalem').toFormat('MM') }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
               "name": "html",
               "value": "=<html dir=\"rtl\" lang=\"he\">\n<head><meta charset=\"utf-8\"></head>\n<body style=\"font-family:Arial;color:#222222\">\n<p dir=\"rtl\" style=\"text-align:right;font-size:20pt;color:#1f4e79\"><b>איי.איי אלקטרוניקה בע\"מ</b></p>\n<p dir=\"rtl\" style=\"text-align:right;font-size:10pt\">ח.פ 515-678-923<br>רחוב הברזל 30, תל אביב<br>טלפון: 03-555-1234<br>billing@ai-electronics.co.il</p>\n<hr>\n<p dir=\"rtl\" style=\"text-align:center;font-size:16pt\"><b>חשבונית מס מספר {{ ($json.fields ?? $json).InvoiceNumber }}</b></p>\n<p dir=\"rtl\" style=\"text-align:right;font-size:11pt\">תאריך: {{ DateTime.fromISO($json.createdTime ?? ($json.fields ?? $json).Created).setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy') }}<br>לכבוד: לקוח מספר {{ String(($json.fields ?? $json).CustomerId ?? '').replace(/[<>&]/g, '') }}</p>\n<table dir=\"rtl\" style=\"width:100%;border-collapse:collapse;font-size:11pt\">\n<tr style=\"background-color:#1f4e79;color:#ffffff\"><td style=\"border:1px solid #999999;padding:6px\"><p dir=\"rtl\" style=\"text-align:right\"><b>תיאור</b></p></td><td style=\"border:1px solid #999999;padding:6px\"><p dir=\"rtl\" style=\"text-align:right\"><b>סכום (ש\"ח)</b></p></td></tr>\n<tr><td style=\"border:1px solid #999999;padding:6px\"><p dir=\"rtl\" style=\"text-align:right\">מוצרים ושירותים</p></td><td style=\"border:1px solid #999999;padding:6px\"><p dir=\"rtl\" style=\"text-align:right\">{{ Number(($json.fields ?? $json).Amount ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}</p></td></tr>\n<tr><td style=\"border:1px solid #999999;padding:6px\"><p dir=\"rtl\" style=\"text-align:right\">מע\"מ {{ Math.round(Number(($json.fields ?? $json).VatAmount ?? 0) / Number(($json.fields ?? $json).Amount || 1) * 100) }}%</p></td><td style=\"border:1px solid #999999;padding:6px\"><p dir=\"rtl\" style=\"text-align:right\">{{ Number(($json.fields ?? $json).VatAmount ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}</p></td></tr>\n<tr style=\"background-color:#eaf1f8\"><td style=\"border:1px solid #999999;padding:6px\"><p dir=\"rtl\" style=\"text-align:right\"><b>סה\"כ לתשלום</b></p></td><td style=\"border:1px solid #999999;padding:6px\"><p dir=\"rtl\" style=\"text-align:right\"><b>{{ Number(($json.fields ?? $json).Total ?? 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}</b></p></td></tr>\n</table>\n<p dir=\"rtl\" style=\"text-align:right;font-size:9pt;color:#777777\"><br>מסמך לצורכי לימוד בלבד. העסק בדיוני ואין למסמך תוקף חשבונאי.</p>\n</body>\n</html>\n",
               "type": "string"
@@ -93,23 +107,39 @@
       }
     },
     {
-      "id": "3fe90dcc-de2c-5914-8569-dcc434131297",
-      "name": "יצירת מסמך בדרייב",
+      "id": "34497a69-ddec-509e-8f94-5b5be7af9aa9",
+      "name": "תיקיית השנה",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1020,
+        1024,
         0
       ],
       "parameters": {
-        "method": "POST",
-        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+        "url": "https://www.googleapis.com/drive/v3/files",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "googleDriveOAuth2Api",
-        "sendBody": true,
-        "contentType": "raw",
-        "rawContentType": "multipart/related; boundary=aierp",
-        "body": "=--aierp\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{\"name\": \"{{ $json.fileName }} (מקור)\", \"mimeType\": \"application/vnd.google-apps.document\", \"parents\": [\"DRIVE_FOLDER_ID\"]}\r\n--aierp\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n{{ $json.html }}\r\n--aierp--",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ \"name = '\" + $('בניית HTML').item.json.year + \"' and '\" + 'DRIVE_FOLDER_ID' + \"' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false\" }}"
+            },
+            {
+              "name": "fields",
+              "value": "files(id)"
+            },
+            {
+              "name": "orderBy",
+              "value": "createdTime"
+            },
+            {
+              "name": "pageSize",
+              "value": "1"
+            }
+          ]
+        },
         "options": {}
       },
       "credentials": {
@@ -124,12 +154,218 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "8402b3c1-581b-5830-8f8d-4d38bc5a3620",
+      "id": "ffd97791-8a3f-5594-8858-3b0a8782b6ca",
+      "name": "יש תיקיית שנה?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ($json.files ?? []).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9bf4642e-457c-5361-b106-7aeea17e8464",
+      "name": "יצירת תיקיית שנה",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1696,
+        -256
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $('בניית HTML').item.json.year, mimeType: 'application/vnd.google-apps.folder', parents: ['DRIVE_FOLDER_ID'] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "rHFDFK7kS7fdOogG",
+          "name": "Google Drive account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "129e5dbb-d741-59c1-b179-3ba2bec19a49",
+      "name": "תיקיית החודש",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2048,
+        0
+      ],
+      "parameters": {
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ \"name = '\" + $('בניית HTML').item.json.month + \"' and '\" + ($('יצירת תיקיית שנה').isExecuted ? $('יצירת תיקיית שנה').first().json.id : $('תיקיית השנה').first().json.files[0].id) + \"' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false\" }}"
+            },
+            {
+              "name": "fields",
+              "value": "files(id)"
+            },
+            {
+              "name": "orderBy",
+              "value": "createdTime"
+            },
+            {
+              "name": "pageSize",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "rHFDFK7kS7fdOogG",
+          "name": "Google Drive account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "849f500a-c866-5fe2-a6c8-581fe0a41b40",
+      "name": "יש תיקיית חודש?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2448,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ($json.files ?? []).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6918c156-a485-5c2e-a71e-4363a8c0a66a",
+      "name": "יצירת תיקיית חודש",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2720,
+        -256
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $('בניית HTML').item.json.month, mimeType: 'application/vnd.google-apps.folder', parents: [($('יצירת תיקיית שנה').isExecuted ? $('יצירת תיקיית שנה').first().json.id : $('תיקיית השנה').first().json.files[0].id)] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "rHFDFK7kS7fdOogG",
+          "name": "Google Drive account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c5719aa4-83f6-5cc2-a71d-6bbebe55dfbc",
+      "name": "יצירת מסמך בדרייב",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3056,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "multipart/related; boundary=aierp",
+        "body": "=--aierp\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{\"name\": \"{{ $('בניית HTML').item.json.fileName }} (מקור)\", \"mimeType\": \"application/vnd.google-apps.document\", \"parents\": [\"{{ ($('יצירת תיקיית חודש').isExecuted ? $('יצירת תיקיית חודש').first().json.id : $('תיקיית החודש').first().json.files[0].id) }}\"]}\r\n--aierp\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n{{ $('בניית HTML').item.json.html }}\r\n--aierp--",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "rHFDFK7kS7fdOogG",
+          "name": "Google Drive account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "9eeb915c-7c03-5506-83b6-6cdd6341cdaf",
       "name": "המרה ל-PDF",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1360,
+        3408,
         0
       ],
       "parameters": {
@@ -157,12 +393,12 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "6fb1644a-42f9-5609-b82f-773f3c5e749c",
+      "id": "520e736d-b981-5737-bb71-eabcd698a051",
       "name": "העלאת PDF",
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        1700,
+        3744,
         0
       ],
       "parameters": {
@@ -175,7 +411,7 @@
         "folderId": {
           "__rl": true,
           "mode": "id",
-          "value": "DRIVE_FOLDER_ID"
+          "value": "={{ ($('יצירת תיקיית חודש').isExecuted ? $('יצירת תיקיית חודש').first().json.id : $('תיקיית החודש').first().json.files[0].id) }}"
         },
         "options": {}
       },
@@ -191,12 +427,12 @@
       "onError": "continueErrorOutput"
     },
     {
-      "id": "6c65ee10-af74-590a-ae81-566d5a0ad325",
+      "id": "b7f6d997-6603-50a9-90e1-072e77526d6f",
       "name": "שמירת הקישור",
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        2040,
+        4080,
         0
       ],
       "parameters": {
@@ -267,13 +503,13 @@
       "waitBetweenTries": 3000
     },
     {
-      "id": "50afcd5e-0cbb-508f-8d30-88e632521aed",
+      "id": "b5d24e13-04de-5af5-b392-2f93743737b8",
       "name": "סימון כשל בהפקה",
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        1360,
-        640
+        4064,
+        528
       ],
       "parameters": {
         "operation": "update",
@@ -332,13 +568,13 @@
       "waitBetweenTries": 3000
     },
     {
-      "id": "e5a14a45-9a33-5193-89bf-9eb8167c2ece",
+      "id": "1d8aa9a1-c0c4-503b-a976-19de9e6060e3",
       "name": "התראה: ההפקה נכשלה",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1700,
-        640
+        4416,
+        528
       ],
       "parameters": {
         "chatId": "OWNER_CHAT_ID",
@@ -358,162 +594,274 @@
       "waitBetweenTries": 3000
     },
     {
-      "id": "745da530-f6ee-59f6-a529-47e9d22b11df",
+      "id": "1d206b66-7ece-5c98-90bf-a40391053075",
       "name": "הסבר כללי",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -896
       ],
       "parameters": {
-        "content": "## WF8 — הפקת חשבונית PDF והעלאה לדרייב\n**מה עושה:** כל דקה לוקח את החשבוניות שבתור (Status = Queued), ממלא תבנית HTML בעברית, הופך אותה ל-PDF בעזרת Google Drive בלבד (בלי שירות חיצוני), ושומר את הקישור ב-**PdfUrl**.\n\n**מה צריך:** Airtable, Google Drive, בוט המנהל בטלגרם.",
+        "content": "## WF8 — הפקת חשבונית PDF והעלאה לדרייב\n**מה עושה:** כל דקה לוקח חשבונית אחת מהתור (Status = Queued), ממלא תבנית HTML בעברית, הופך אותה ל-PDF בעזרת Google Drive בלבד (בלי שירות חיצוני), ושומר את הקישור ב-**PdfUrl**.\n\n**תיקיות:** שנה ובתוכה חודש (למשל 2026/03), לפי תאריך החשבונית. החוק מחייב לשמור 7 שנים.\n\n**מה צריך:** Airtable, Google Drive, בוט המנהל בטלגרם.",
         "width": 760,
-        "height": 290,
+        "height": 330,
         "color": 4
       }
     },
     {
-      "id": "9b213448-a87a-5ede-8c14-9b3fadc74f26",
+      "id": "b1defd51-1ae0-5501-b9f6-e6db8b5bf899",
       "name": "פתקית 1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        -128
       ],
       "parameters": {
         "content": "### 1. כל דקה\n**Schedule Trigger** מפעיל את התהליך פעם בדקה.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
     {
-      "id": "35f4e10d-8ab1-59d5-bc3f-dbe245372a7a",
+      "id": "2c653539-3588-56f4-9617-d66f7b9e0df0",
       "name": "פתקית 2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        -160
       ],
       "parameters": {
-        "content": "### 2. חשבוניות בתור\nשולף מ-Airtable רק חשבוניות עם **Status = Queued** ובלי PdfUrl.\n\nאם אין כאלה, התהליך נעצר כאן.",
+        "content": "### 2. חשבוניות בתור\nשולף מ-Airtable **חשבונית אחת** עם **Status = Queued** ובלי PdfUrl.\n\nאחת בכל דקה, כדי ששתי חשבוניות לא ייצרו שתי תיקיות לאותו חודש. אם אין, התהליך נעצר כאן.",
         "width": 300,
-        "height": 340,
+        "height": 148,
         "color": 7
       }
     },
     {
-      "id": "484b1f6b-7126-5d3e-9572-58f90b935329",
+      "id": "c3d1cc95-3931-5740-ae2e-7b5fb0e6ca9b",
       "name": "פתקית 3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        624,
+        -160
       ],
       "parameters": {
-        "content": "### 3. בניית HTML\n**תבנית החשבונית** (עברית, מימין לשמאל). הנתונים נשתלים בתוך הסוגריים המסולסלים.\n\nלשינוי העיצוב או פרטי העסק עורכים את תיבת הטקסט **html**.",
+        "content": "### 3. בניית HTML\n**תבנית החשבונית** (עברית, מימין לשמאל). הנתונים נשתלים בתוך הסוגריים המסולסלים. גם **year** ו-**month** לתיקייה.\n\nלשינוי העיצוב או פרטי העסק עורכים את תיבת הטקסט **html**.",
         "width": 300,
-        "height": 340,
+        "height": 148,
         "color": 7
       }
     },
     {
-      "id": "bb629615-44ea-5bf9-91a3-28169403815b",
+      "id": "3af71253-c043-5e36-8c24-e36259a56e9f",
       "name": "פתקית 4",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         960,
-        180
+        -144
       ],
       "parameters": {
-        "content": "### 4. יצירת מסמך בדרייב\n**HTTP Request** מעלה את ה-HTML לדרייב ומבקש להמיר אותו ל-Google Doc.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
+        "content": "### 4. תיקיית השנה\n**HTTP Request** ל-Drive: מחפש תיקייה בשם השנה (למשל **2026**) בתוך תיקיית החשבוניות.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
     {
-      "id": "bc1ed490-d511-5642-aaf6-0f6f7321b97c",
+      "id": "e1519276-04c7-5973-a084-e5a69c247ca1",
       "name": "פתקית 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        180
+        1264,
+        -144
       ],
       "parameters": {
-        "content": "### 5. המרה ל-PDF\nמבקש מדרייב לייצא את המסמך כקובץ **PDF**.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
+        "content": "### 5. יש תיקיית שנה?\n**IF**:\n- **true**: ממשיכים\n- **false**: יוצרים אותה (למעלה)",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
     {
-      "id": "8672f00b-ec54-5313-a706-437b171d568d",
+      "id": "4c1db9c0-52b8-5cc6-84c2-82633fedf664",
       "name": "פתקית 6",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1640,
-        180
+        1968,
+        -144
       ],
       "parameters": {
-        "content": "### 6. העלאת PDF\nשומר את ה-PDF בתיקייה **AI-ERP Invoices** בדרייב, בשם מספר החשבונית.",
+        "content": "### 6. תיקיית החודש\nאותו חיפוש, לתיקייה בשם החודש (**01** עד **12**) בתוך תיקיית השנה.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
     {
-      "id": "753626d8-fbd3-52a1-afe1-b85e6d7e32b2",
+      "id": "45372412-3ebf-5086-b749-32650cb071a9",
       "name": "פתקית 7",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1980,
-        180
+        2352,
+        128
       ],
       "parameters": {
-        "content": "### 7. שמירת הקישור\nכותב ב-Airtable את הקישור לקובץ (**PdfUrl**) ומעדכן **Status = Issued**.",
+        "content": "### 7. יש תיקיית חודש?\n**IF**:\n- **true**: ממשיכים\n- **false**: יוצרים אותה (למעלה)",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
     {
-      "id": "7761a51b-9dca-5c10-8134-aca8ebd522fd",
+      "id": "1c8bddcd-c207-57d1-b796-68c7e15f15cc",
       "name": "פתקית 8",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        820
+        3040,
+        160
       ],
       "parameters": {
-        "content": "### טיפול בשגיאה: סימון\n**Status = PdfError** מוציא את החשבונית מהתור, כדי שלא תנסה שוב ושוב בכל דקה.",
+        "content": "### 8. יצירת מסמך בדרייב\n**HTTP Request** מעלה את ה-HTML לתיקיית החודש ומבקש להמיר אותו ל-Google Doc.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 220,
-        "color": 3
+        "height": 128,
+        "color": 7
       }
     },
     {
-      "id": "a04ad4c2-e2ab-55ea-b0ae-2c7548682ad7",
+      "id": "4d7e7597-4578-578f-b690-8208e326604c",
       "name": "פתקית 9",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1640,
-        820
+        3328,
+        -112
+      ],
+      "parameters": {
+        "content": "### 9. המרה ל-PDF\nמבקש מדרייב לייצא את המסמך כקובץ **PDF**.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
+        "width": 300,
+        "height": 100,
+        "color": 7
+      }
+    },
+    {
+      "id": "c6c03bef-0900-5966-9a64-facb116eefae",
+      "name": "פתקית 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3648,
+        -112
+      ],
+      "parameters": {
+        "content": "### 10. העלאת PDF\nשומר את ה-PDF **בתיקיית החודש**, בשם מספר החשבונית.",
+        "width": 300,
+        "height": 100,
+        "color": 7
+      }
+    },
+    {
+      "id": "4111d195-27f4-5469-9ab6-cecf59fe4b2a",
+      "name": "פתקית 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3984,
+        -112
+      ],
+      "parameters": {
+        "content": "### 11. שמירת הקישור\nכותב ב-Airtable את הקישור לקובץ (**PdfUrl**) ומעדכן **Status = Issued**.",
+        "width": 300,
+        "height": 100,
+        "color": 7
+      }
+    },
+    {
+      "id": "0e45b8fe-d971-5ba1-a714-379d7f542492",
+      "name": "פתקית 12",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -400
+      ],
+      "parameters": {
+        "content": "### יצירת תיקיית שנה\n**HTTP Request** שיוצר את תיקיית השנה בתוך תיקיית החשבוניות. קורה פעם בשנה.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
+        "width": 300,
+        "height": 116,
+        "color": 7
+      }
+    },
+    {
+      "id": "c805caf6-8ef8-524b-bb42-0181b97e557a",
+      "name": "פתקית 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2624,
+        -400
+      ],
+      "parameters": {
+        "content": "### יצירת תיקיית חודש\nיוצר את תיקיית החודש בתוך תיקיית השנה. קורה פעם בחודש.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
+        "width": 300,
+        "height": 116,
+        "color": 7
+      }
+    },
+    {
+      "id": "a860226e-890f-5f1b-8908-b283b4d61d81",
+      "name": "גוש תיקיות",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        944,
+        -528
+      ],
+      "parameters": {
+        "content": "## 📁 תיקיית שנה וחודש\nחיפוש תיקיית השנה ותיקיית החודש בדרייב. אם חסרה, יוצרים אותה (למעלה).",
+        "width": 2040,
+        "height": 684,
+        "color": 2
+      }
+    },
+    {
+      "id": "baeecce5-4db1-5187-97e6-f680f0d4d3a6",
+      "name": "פתקית 14",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4016,
+        704
+      ],
+      "parameters": {
+        "content": "### טיפול בשגיאה: סימון\n**Status = PdfError** מוציא את החשבונית מהתור, כדי שלא תנסה שוב ושוב בכל דקה.",
+        "width": 300,
+        "height": 92,
+        "color": 3
+      }
+    },
+    {
+      "id": "f92df96e-30ba-5241-93f7-5e7658dd27e0",
+      "name": "פתקית 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4368,
+        704
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם מספר החשבונית והוראה לניסיון חוזר.",
         "width": 300,
-        "height": 220,
+        "height": 108,
         "color": 3
       }
     }
@@ -545,7 +893,79 @@
       "main": [
         [
           {
+            "node": "תיקיית השנה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "תיקיית השנה": {
+      "main": [
+        [
+          {
+            "node": "יש תיקיית שנה?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "סימון כשל בהפקה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "יש תיקיית שנה?": {
+      "main": [
+        [
+          {
+            "node": "תיקיית החודש",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "יצירת תיקיית שנה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "תיקיית החודש": {
+      "main": [
+        [
+          {
+            "node": "יש תיקיית חודש?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "סימון כשל בהפקה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "יש תיקיית חודש?": {
+      "main": [
+        [
+          {
             "node": "יצירת מסמך בדרייב",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "יצירת תיקיית חודש",
             "type": "main",
             "index": 0
           }
@@ -593,6 +1013,42 @@
         [
           {
             "node": "שמירת הקישור",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "סימון כשל בהפקה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "יצירת תיקיית שנה": {
+      "main": [
+        [
+          {
+            "node": "תיקיית החודש",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "סימון כשל בהפקה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "יצירת תיקיית חודש": {
+      "main": [
+        [
+          {
+            "node": "יצירת מסמך בדרייב",
             "type": "main",
             "index": 0
           }

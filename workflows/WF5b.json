@@ -1,0 +1,299 @@
+{
+  "id": "aierpWF5b0000001",
+  "name": "WF5b — בדיקת הזמנה ללקוח",
+  "active": false,
+  "nodes": [
+    {
+      "id": "3ca7c5c8-7d27-5863-bd6d-4d6f677bc4e2",
+      "name": "בקשת בדיקה",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email"
+            },
+            {
+              "name": "orderNumber"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8eedc6dc-5083-5d66-9c16-73a2fce138cc",
+      "name": "ההזמנה",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.airtable.com/v0/app3ZpR77uY7A3LrF/Orders",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filterByFormula",
+              "value": "={{ /^ORD-\\d{4,6}$/.test(String($('בקשת בדיקה').first().json.orderNumber ?? '').trim().toUpperCase()) ? \"{OrderNumber}='\" + String($('בקשת בדיקה').first().json.orderNumber ?? '').trim().toUpperCase() + \"'\" : 'FALSE()' }}"
+            },
+            {
+              "name": "maxRecords",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "5bfddc89-f317-5920-83e7-375fe2ddb67d",
+      "name": "הלקוח תואם?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        688,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.airtable.com/v0/app3ZpR77uY7A3LrF/Customers",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filterByFormula",
+              "value": "={{ /^CUST-\\d{4,6}$/.test(String((($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).CustomerId ?? '').trim().toUpperCase()) && /^[^\\s@'\"\\\\]+@[^\\s@'\"\\\\]+\\.[a-z]{2,}$/.test(String($('בקשת בדיקה').first().json.email ?? '').trim().toLowerCase()) ? \"AND({CustomerId}='\" + String((($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).CustomerId ?? '').trim().toUpperCase() + \"', LOWER(TRIM({Email}))='\" + String($('בקשת בדיקה').first().json.email ?? '').trim().toLowerCase() + \"')\" : 'FALSE()' }}"
+            },
+            {
+              "name": "maxRecords",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "h3QVlLxXUACfZAwB",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "cacf4818-61ea-5905-9211-eb9a2bacdec9",
+      "name": "התוצאה",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "found",
+              "value": "={{ (($json.records ?? []).length > 0) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f1",
+              "name": "orderNumber",
+              "value": "={{ (($json.records ?? []).length > 0) ? (($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).OrderNumber : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "product",
+              "value": "={{ (($json.records ?? []).length > 0) ? (($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).Product : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "quantity",
+              "value": "={{ (($json.records ?? []).length > 0) ? Number((($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).Quantity ?? 0) : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "f4",
+              "name": "total",
+              "value": "={{ (($json.records ?? []).length > 0) ? Number((($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).Total ?? 0) : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "f5",
+              "name": "status",
+              "value": "={{ (($json.records ?? []).length > 0) ? (($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).Status : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "orderDate",
+              "value": "={{ (($json.records ?? []).length > 0) ? DateTime.fromISO((($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).Created ?? ($('ההזמנה').first().json.records?.[0] ?? {}).createdTime).setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy') : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f7",
+              "name": "daysSinceOrder",
+              "value": "={{ (($json.records ?? []).length > 0) ? Math.floor($now.diff(DateTime.fromISO((($('ההזמנה').first().json.records?.[0] ?? {}).fields ?? {}).Created ?? ($('ההזמנה').first().json.records?.[0] ?? {}).createdTime), 'days').days) : 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "745da530-f6ee-59f6-a529-47e9d22b11df",
+      "name": "הסבר כללי",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -352
+      ],
+      "parameters": {
+        "content": "## WF5b — בדיקת הזמנה ללקוח\n**מה עושה:** כלי של סוכן שירות הלקוחות (WF5). מקבל אימייל ומספר הזמנה, ומחזיר את ההזמנה **רק אם שניהם שייכים לאותו לקוח**.\n\n**לא מופעל לבד:** רק WF5 קורא לו.\n\n**מה צריך:** Airtable (טבלאות Orders ו-Customers).",
+        "width": 760,
+        "height": 290,
+        "color": 4
+      }
+    },
+    {
+      "id": "9b213448-a87a-5ede-8c14-9b3fadc74f26",
+      "name": "פתקית 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        176
+      ],
+      "parameters": {
+        "content": "### 1. בקשת בדיקה\n**Execute Workflow Trigger** מקבל מהסוכן **email** ו-**orderNumber**.",
+        "width": 300,
+        "height": 84,
+        "color": 7
+      }
+    },
+    {
+      "id": "35f4e10d-8ab1-59d5-bc3f-dbe245372a7a",
+      "name": "פתקית 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        288,
+        176
+      ],
+      "parameters": {
+        "content": "### 2. ההזמנה\n**HTTP Request** ל-Airtable: ההזמנה עם המספר הזה בטבלת **Orders**.\n\nמספר שלא בפורמט ORD-0001 לא נשלח לחיפוש בכלל.\n\n**3 ניסיונות** בכשל.",
+        "width": 300,
+        "height": 164,
+        "color": 7
+      }
+    },
+    {
+      "id": "484b1f6b-7126-5d3e-9572-58f90b935329",
+      "name": "פתקית 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        176
+      ],
+      "parameters": {
+        "content": "### 3. הלקוח תואם?\nמחפש ב-**Customers** לקוח עם ה-CustomerId של ההזמנה **וגם** עם האימייל שהלקוח מסר.\n\nאימייל עם גרש או רווח לא נשלח לחיפוש.\n\n**3 ניסיונות** בכשל.",
+        "width": 300,
+        "height": 164,
+        "color": 7
+      }
+    },
+    {
+      "id": "bb629615-44ea-5bf9-91a3-28169403815b",
+      "name": "פתקית 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        176
+      ],
+      "parameters": {
+        "content": "### 4. התוצאה\n**Edit Fields** מחזיר לסוכן רק: found, מספר, מוצר, כמות, סכום, סטטוס, תאריך, וכמה ימים עברו.\n\nאין התאמה: **found = false** ושדות ריקים.",
+        "width": 300,
+        "height": 148,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "בקשת בדיקה": {
+      "main": [
+        [
+          {
+            "node": "ההזמנה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ההזמנה": {
+      "main": [
+        [
+          {
+            "node": "הלקוח תואם?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הלקוח תואם?": {
+      "main": [
+        [
+          {
+            "node": "התוצאה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "errorWorkflow": "aierpWFerror0001"
+  },
+  "tags": [
+    {
+      "id": "aierpTag00000001",
+      "name": "AI-ERP"
+    }
+  ]
+}

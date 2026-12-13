@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  /* מדיניות אבטחה. במצב רגיל נטענים רק קבצי האתר, והפנייה היחידה החוצה היא ל-WF2 (https).
+     במצב הדגמה (?demo) אין שרת, ולכן אין שום פנייה החוצה. */
+  (function () {
+    var demo = new URLSearchParams(location.search).has("demo");
+    var csp = demo
+      ? "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+      :"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https:; " +
+        "base-uri 'none'; form-action 'none'";
+    var meta = document.createElement("meta");
+    meta.httpEquiv = "Content-Security-Policy";
+    meta.content = csp;
+    document.head.appendChild(meta);
+    try { var a = JSON.parse(localStorage.getItem("aierp.site.a11y") || "{}");
+      if (a.scale) document.documentElement.style.fontSize = a.scale + "%";
+      ["contrast", "links", "still", "readable"].forEach(function (k) { if (a[k]) document.documentElement.classList.add("a11y-" + k); });
+    } catch (e) {}
+  })();
+</script>
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#082B66">
+<meta name="description" content="איי.איי אלקטרוניקה: מחשבים, אוזניות, מסכים ואביזרים מקוריים, עם אחריות יבואן ומשלוח לכל הארץ.">
+<title>איי.איי אלקטרוניקה</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="preloader" aria-hidden="true"><img src="img/favicon.svg" alt="" width="56" height="56"><span class="spin"></span></div>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#/" aria-label="איי.איי אלקטרוניקה, לדף הבית">
+      <img src="img/favicon.svg" alt="" width="36" height="36"><span>איי.איי <b>אלקטרוניקה</b></span>
+    </a>
+    <form class="search" id="search" role="search">
+      <label class="sr-only" for="q">חיפוש מוצר</label>
+      <input id="q" type="search" name="q" placeholder="מה מחפשים היום?" autocomplete="off" maxlength="60">
+      <button class="btn accent" type="submit">חיפוש</button>
+    </form>
+    <a class="btn ghost-light head-cta" href="#/interested">אני מעוניין/ת</a>
+  </div>
+  <nav aria-label="ניווט ראשי">
+    <ul class="wrap nav" id="nav">
+      <li><a href="#/">הבית</a></li>
+      <li><a href="#/catalog">כל המוצרים</a></li>
+      <li><a href="#/policy">משלוחים והחזרות</a></li>
+      <li><a href="#/about">אודות</a></li>
+      <li><a href="#/contact">צור קשר</a></li>
+    </ul>
+  </nav>
+  <p class="demo-note" id="demo-note" hidden>מצב הדגמה: מוצרים בדויים, והטופס לא נשלח לשום מקום.</p>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="wrap cols">
+    <section aria-labelledby="f1">
+      <h2 id="f1">איי.איי אלקטרוניקה</h2>
+      <p>רחוב הברזל 30, תל אביב<br>א׳–ה׳ 9:00–18:00 · ו׳ 9:00–13:00</p>
+      <p><a href="tel:+97235551234">03-555-1234</a> · <a href="mailto:support@ai-electronics.co.il">support@ai-electronics.co.il</a></p>
+    </section>
+    <section aria-labelledby="f2">
+      <h2 id="f2">קישורים</h2>
+      <ul>
+        <li><a href="#/catalog">כל המוצרים</a></li>
+        <li><a href="#/policy">משלוחים, החזרות ואחריות</a></li>
+        <li><a href="#/contact">צור קשר</a></li>
+        <li><a href="#/accessibility">הצהרת נגישות</a></li>
+        <li id="bot-foot"></li>
+      </ul>
+    </section>
+  </div>
+  <p class="wrap legal">© איי.איי אלקטרוניקה בע״מ. עסק דמיוני לפרויקט גמר. המחירים כוללים מע״מ.</p>
+</footer>
+
+<button class="btn primary" id="a11y-btn" type="button" aria-label="סרגל נגישות" aria-controls="a11y-panel" aria-expanded="false" hidden><span aria-hidden="true">♿</span></button>
+<section id="a11y-panel" aria-label="סרגל נגישות" hidden>
+  <h2>נגישות</h2>
+  <div class="grid2">
+    <button class="btn" type="button" data-a11y="bigger">הגדלת טקסט</button>
+    <button class="btn" type="button" data-a11y="smaller">הקטנת טקסט</button>
+    <button class="btn" type="button" data-a11y="contrast" aria-pressed="false">ניגודיות גבוהה</button>
+    <button class="btn" type="button" data-a11y="links" aria-pressed="false">הדגשת קישורים</button>
+    <button class="btn" type="button" data-a11y="readable" aria-pressed="false">גופן קריא</button>
+    <button class="btn" type="button" data-a11y="still" aria-pressed="false">עצירת אנימציות</button>
+    <button class="btn" type="button" data-a11y="reset">איפוס</button>
+    <a class="btn" href="#/accessibility" data-a11y="statement">הצהרת נגישות</a>
+  </div>
+</section>
+<div id="announce" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

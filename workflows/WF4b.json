@@ -29,7 +29,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -63,7 +63,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -90,7 +90,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        1020,
+        1024,
         0
       ],
       "parameters": {
@@ -180,7 +180,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1700,
+        1696,
         0
       ],
       "parameters": {
@@ -206,14 +206,14 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        1020,
-        580
+        1024,
+        400
       ],
       "parameters": {
         "model": {
           "__rl": true,
           "mode": "list",
-          "value": "gpt-4.1-mini"
+          "value": "gpt-5.4"
         },
         "options": {
           "temperature": 0
@@ -232,8 +232,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -352
       ],
       "parameters": {
         "content": "## WF4b — סוכן מכירות: בדיקת תשובות\n**מה עושה:** כל 30 דקות בודק ב-Gmail אם לידים שקיבלו פנייה ענו, מסווג את התשובה בעזרת AI, מעדכן סטטוס ומודיע למנהל.\n\n**מה צריך:** Airtable, Gmail, OpenAI, בוט המנהל.",
@@ -248,13 +248,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. כל 30 דקות\n**Schedule Trigger** מפעיל את התהליך.",
         "width": 300,
-        "height": 340,
+        "height": 80,
         "color": 7
       }
     },
@@ -264,13 +264,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. לידים שקיבלו פנייה\nשולף את כל הלידים בסטטוס **Contacted**.",
         "width": 300,
-        "height": 340,
+        "height": 80,
         "color": 7
       }
     },
@@ -280,13 +280,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        624,
+        176
       ],
       "parameters": {
         "content": "### 3. חיפוש תשובה\n**Gmail** מחפש מייל **מהליד**, עם נושא הפנייה, שנשלח אחרי יצירת הליד.\n\nליד שלא ענה נעצר כאן.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
@@ -296,13 +296,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        180
+        976,
+        -128
       ],
       "parameters": {
         "content": "### 4. סיווג התשובה\n**LLM Chain** מחזיר מילה אחת: **Interested** / **NotInterested** / **Replied**.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -312,13 +312,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        180
+        1296,
+        176
       ],
       "parameters": {
         "content": "### 5. עדכון סטטוס\nכותב את הסיווג ל-Airtable. תשובה לא צפויה מהמודל נשמרת כ-**Replied**.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -328,13 +328,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1640,
-        180
+        1648,
+        176
       ],
       "parameters": {
         "content": "### 6. הודעה למנהל\nהודעת טלגרם עם שם הליד, הסיווג ותחילת התשובה.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -344,13 +344,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        720
+        944,
+        528
       ],
       "parameters": {
-        "content": "### מודל OpenAI\n**gpt-4.1-mini** עם Temperature 0, לסיווג עקבי.",
+        "content": "### מודל OpenAI\n**gpt-5.4** עם Temperature 0, לסיווג עקבי.",
         "width": 300,
-        "height": 160,
+        "height": 80,
         "color": 6
       }
     }

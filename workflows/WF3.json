@@ -47,7 +47,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -76,6 +76,12 @@
               "name": "IsValid",
               "value": "={{ /^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/.test(String(($json.fields ?? $json).Email ?? '').trim().toLowerCase().replace(/['\"\\\\]/g, '')) }}",
               "type": "boolean"
+            },
+            {
+              "id": "f4",
+              "name": "FromSite",
+              "value": "={{ String(($json.fields ?? $json).Interest ?? '').trim() !== '' }}",
+              "type": "boolean"
             }
           ]
         },
@@ -88,7 +94,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -133,7 +139,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1020,
+        1024,
         0
       ],
       "parameters": {
@@ -160,7 +166,7 @@
             {
               "id": "f3",
               "name": "Status",
-              "value": "={{ !$('ניקוי ובדיקה').item.json.IsValid ? 'Invalid' : ($json.id && $json.id !== $('ניקוי ובדיקה').item.json.recordId ? 'Duplicate' : 'New') }}",
+              "value": "={{ !$('ניקוי ובדיקה').item.json.IsValid ? 'Invalid' : ($json.id && $json.id !== $('ניקוי ובדיקה').item.json.recordId ? 'Duplicate' : $('ניקוי ובדיקה').item.json.FromSite ? 'Review' : 'New') }}",
               "type": "string"
             }
           ]
@@ -250,7 +256,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1700,
+        1696,
         0
       ],
       "parameters": {
@@ -284,12 +290,12 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2040,
-        0
+        2032,
+        -16
       ],
       "parameters": {
         "chatId": "OWNER_CHAT_ID",
-        "text": "=⚠️ ליד לא נקלט כחדש ({{ $('קביעת סטטוס').item.json.Status }})\nשם: {{ $('קביעת סטטוס').item.json.Name }}\nמייל: {{ $('קביעת סטטוס').item.json.Email || '(חסר)' }}",
+        "text": "={{ $('קביעת סטטוס').item.json.Status === 'Review' ? '🛒 ליד מהאתר ממתין לאישור (Review). כדי שיקבל מייל: לשנות ב-Airtable את Status ל-New' : '⚠️ ליד לא נקלט כחדש (' + $('קביעת סטטוס').item.json.Status + ')' }}\nשם: {{ $('קביעת סטטוס').item.json.Name }}\nמייל: {{ $('קביעת סטטוס').item.json.Email || '(חסר)' }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -305,18 +311,18 @@
       "waitBetweenTries": 3000
     },
     {
-      "id": "745da530-f6ee-59f6-a529-47e9d22b11df",
+      "id": "d3934c88-1600-52b9-865f-25860fd03fb4",
       "name": "הסבר כללי",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -432
       ],
       "parameters": {
-        "content": "## WF3 — קליטת ליד וסינון כפילויות\n**מה עושה:** כל ליד חדש נבדק: המייל מנוקה, כפילות מזוהה, והליד מקבל סטטוס **New** / **Duplicate** / **Invalid**. רק New יקבל מייל מ-WF4a.\n\n**מה צריך:** Airtable (טבלת Leads), בוט המנהל בטלגרם.",
+        "content": "## WF3 — קליטת ליד וסינון כפילויות\n**מה עושה:** כל ליד חדש נבדק: המייל מנוקה, כפילות מזוהה, והליד מקבל סטטוס **New** / **Duplicate** / **Invalid** / **Review**. רק New יקבל מייל מ-WF4a.\n\n**ליד מהאתר** (יש לו **Interest**) מקבל **Review**: האתר ציבורי, ולכן המנהל מאשר לפני שנשלח מייל לכתובת שמישהו הקליד.\n\n**מה צריך:** Airtable (טבלת Leads), בוט המנהל בטלגרם.",
         "width": 760,
-        "height": 290,
+        "height": 370,
         "color": 4
       }
     },
@@ -326,13 +332,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. ליד חדש\n**Airtable Trigger** בודק כל דקה אם נוסף ליד, לפי השדה **Created**.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -342,13 +348,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
-        "content": "### 2. ניקוי ובדיקה\n**Edit Fields**: מוריד רווחים, הופך את המייל לאותיות קטנות ובודק שהוא נראה כמו כתובת תקינה (**IsValid**).",
+        "content": "### 2. ניקוי ובדיקה\n**Edit Fields**: מוריד רווחים, הופך את המייל לאותיות קטנות ובודק שהוא נראה כמו כתובת תקינה (**IsValid**).\n\n**FromSite**: יש מוצר ב-**Interest**, כלומר הליד הגיע מהאתר.",
         "width": 300,
-        "height": 340,
+        "height": 148,
         "color": 7
       }
     },
@@ -358,13 +364,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        624,
+        176
       ],
       "parameters": {
         "content": "### 3. הליד הראשון עם המייל\nמחפש את **הרשומה הוותיקה ביותר** עם אותו מייל. אם זו לא הרשומה הנוכחית, מדובר בכפילות.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
@@ -375,12 +381,12 @@
       "typeVersion": 1,
       "position": [
         960,
-        180
+        176
       ],
       "parameters": {
-        "content": "### 4. קביעת סטטוס\nהחלטה אחת בשורה אחת:\n- מייל לא תקין: **Invalid**\n- כבר קיים: **Duplicate**\n- אחרת: **New**",
+        "content": "### 4. קביעת סטטוס\nהחלטה אחת בשורה אחת:\n- מייל לא תקין: **Invalid**\n- כבר קיים: **Duplicate**\n- מהאתר: **Review**\n- אחרת: **New**",
         "width": 300,
-        "height": 340,
+        "height": 164,
         "color": 7
       }
     },
@@ -390,13 +396,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        180
+        1296,
+        176
       ],
       "parameters": {
         "content": "### 5. עדכון הליד\nכותב ל-Airtable את המייל הנקי ואת הסטטוס.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -406,13 +412,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1640,
-        180
+        1648,
+        176
       ],
       "parameters": {
         "content": "### 6. נדרש טיפול?\n**IF**: ממשיך להתראה רק אם הליד **אינו New**.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -422,13 +428,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1980,
-        180
+        1984,
+        176
       ],
       "parameters": {
-        "content": "### 7. טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם על ליד כפול או לא תקין.",
+        "content": "### 7. התראה למנהל\nהודעת טלגרם על ליד כפול או לא תקין, או על ליד מהאתר שממתין לאישור (המנהל משנה ל-**New** וב-WF4a יישלח מייל).",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     }
