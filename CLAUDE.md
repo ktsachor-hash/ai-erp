@@ -10,7 +10,7 @@
 - `templates/invoice.html` תבנית החשבונית. `docs/ai-electronics-faq.md` ו-`docs/policy-summary.md` מסמכי ה-RAG (WF6 קורא אותם).
 - `dashboard.html` אפליקציית הניהול. מדברת רק עם WF13. `?demo` = נתונים בדויים בלי שרת.
 - `site/` אתר החנות הציבורי (סטטי, בלי build). מדבר רק עם WF2 (בלי סוד). הגדרות ב-`site/config.js`; פלטה כחול ומנטה בראש `site/style.css`.
-  הנחיות העיצוב ב-`docs/requirements.md` (Claymorphism, `#ED5416`, AA, ת"י 5568). Userway רק בהדגמה; הסוד ב-sessionStorage בלבד.
+  הנחיות העיצוב ב-`docs/requirements.md` (Claymorphism, `#ED5416`, AA, ת"י 5568). סרגל נגישות מובנה בלבד (בלי Userway, אין לו מסלול חינמי); הסוד ב-sessionStorage בלבד.
 - `docs/architecture.md` התרשים המלא, `docs/setup-live.md` מדריך חיבור חי, `docs/demo.md` תסריט הדגמה, `docs/gap-analysis.md` פערים מול הדרישות.
 - `build/server_*.py` כלי בדיקה שרצים רק על שרת ה-n8n של המשתמש.
 - `build_workflows.py --copy` יוצר עותק בדיקה ב-`build/out-copy/` (מזהים `aierpCP…`). `build/diff_live.py` משווה export מ-n8n לקובץ ב-`workflows/`. הכללים ב-`docs/review-copy.md`: רק סט אחד מפורסם בכל רגע.
@@ -18,7 +18,7 @@
 ## ערכים פרטיים
 
 ב-`workflows/` יש מצייני מקום: `OWNER_CHAT_ID`, `https://YOUR-CLUSTER.qdrant.io`, `DRIVE_FOLDER_ID`, `APP_SECRET_CRED_ID`, `SITE_ORIGIN`.
-ב-`site/config.js`: `PUBLIC_WEBHOOK_URL`, `CUSTOMER_BOT_USERNAME`, `USERWAY_ACCOUNT_ID` (נערכים ידנית, לא בבנייה).
+ב-`site/config.js`: `PUBLIC_WEBHOOK_URL`, `CUSTOMER_BOT_USERNAME` (נערכים ידנית, לא בבנייה).
 הערכים האמיתיים נמצאים רק במחשב המשתמש (`build/local.json`, מחוץ ל-git), ושם הבנייה יוצרת `build/out/` לייבוא.
 לא מכניסים לריפו מפתחות, Chat ID, כתובות שרת או אימייל אישי. הריפו עתיד להיות ציבורי.
 
@@ -38,7 +38,7 @@ WF5b (4, בדיקת הזמנה) והכלי order_lookup ב-WF5, WF8 עם תיק�
 
 הכול לפי `docs/setup-live.md`: טבלאות Customers ו-Orders ושדה Interest, credential ל-WF13, ייבוא ובדיקה חיה
 (WF9, WF13, WF5+WF5b, WF8, WF2), `SITE_ORIGIN` ו-`site/config.js`, פרסום, צילומי n8n, GitHub Pages,
-ופרטי איש קשר ו-Userway ב-`dashboard.html` וב-`site/`. הפירוט ב-`docs/gap-analysis.md`.
+ופרטי איש קשר בהצהרת הנגישות ב-`dashboard.html` וב-`site/app.js`. הפירוט ב-`docs/gap-analysis.md`.
 
 ## מה אפשר בסביבת ענן
 

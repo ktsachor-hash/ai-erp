@@ -381,8 +381,8 @@ VIEWS.accessibility = main => {
       <li>תצוגה מותאמת לטלפון, לטאבלט ולמחשב, בלי גלילה לרוחב, ואזורי לחיצה של 44 פיקסלים לפחות.</li>
     </ul>
     <h2>סרגל נגישות</h2>
-    <p>סרגל הנגישות קבוע בפינה הימנית התחתונה. במצב ההדגמה מוצג סרגל Userway. באתר עצמו מוצג סרגל מובנה,
-       כדי לא לטעון קוד חיצוני.</p>
+    <p>סרגל נגישות מובנה קבוע בפינה הימנית התחתונה: הגדלה והקטנה של טקסט, ניגודיות גבוהה, הדגשת קישורים,
+       גופן קריא ועצירת אנימציות. הוא חלק מהאתר עצמו, בלי קוד חיצוני.</p>
     <h2>מגבלות ידועות</h2>
     <p>האיורים באתר הם המחשה ולא צילום של המוצר. אם נתקלתם ברכיב לא נגיש, נשמח לשמוע.</p>
     <h2>רכז/ת הנגישות</h2>
@@ -459,17 +459,8 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("a11y-panel").hidden) { toggleA11y(false); $("a11y-btn").focus(); }
 });
 
-const UW = String(CFG.USERWAY_ACCOUNT || "");
-if (DEMO && /^[A-Za-z0-9]{6,}$/.test(UW) && UW !== "USERWAY_ACCOUNT_ID") {
-  // רק בהדגמה. המיקום (ימין למטה) נקבע בהגדרות החשבון ב-Userway.
-  const s = document.createElement("script");
-  s.src = "https://cdn.userway.org/widget.js"; s.async = true; s.dataset.account = UW; s.dataset.position = "5";
-  s.onerror = () => { $("a11y-btn").hidden = false; };
-  document.body.append(s);
-} else {
-  $("a11y-btn").hidden = false;
-  applyA11y(a11yState());
-}
+$("a11y-btn").hidden = false;
+applyA11y(a11yState());
 
 /* ---------- התחלה ---------- */
 if (DEMO) $("demo-note").hidden = false;

@@ -4,14 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
-  /* מדיניות אבטחה לפי מצב. במצב האמיתי אף סקריפט חיצוני לא יכול לרוץ, כדי שלא ייחשף לסוד של WF13.
-     במצב הדגמה (אין סוד) מותר רק Userway, לסרגל הנגישות. */
+  /* מדיניות אבטחה. אף סקריפט חיצוני לא יכול לרוץ, כדי שלא ייחשף לסוד של WF13.
+     במצב הדגמה אין שרת, ולכן גם אין שום חיבור החוצה. */
   (function () {
     var demo = new URLSearchParams(location.search).has("demo");
-    var uw = " https://*.userway.org";
     var csp = demo
-      ? "default-src 'none'; script-src 'unsafe-inline'" + uw + "; style-src 'unsafe-inline'" + uw + "; img-src data:" + uw +
-        "; font-src" + uw + "; connect-src" + uw + "; frame-src" + uw + "; base-uri 'none'; form-action 'none'"
+      ? "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
       : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; " +
         "connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'";
     var meta = document.createElement("meta");
@@ -345,7 +343,7 @@
     <li>תצוגה מותאמת לטלפון ולטאבלט, בלי גלילה לרוחב.</li>
   </ul>
   <h3>סרגל נגישות</h3>
-  <p>במצב ההדגמה מוצג סרגל Userway. במערכת עם נתונים אמיתיים מוצג סרגל מובנה, כי מטעמי אבטחה לא נטען בה קוד חיצוני.</p>
+  <p>בפינה הימנית התחתונה יש סרגל נגישות מובנה: הגדלה והקטנה של טקסט, ניגודיות גבוהה, הדגשת קישורים, גופן קריא ועצירת אנימציות. הוא חלק מהמערכת עצמה, כי מטעמי אבטחה לא נטען בה קוד חיצוני.</p>
   <h3>מגבלות ידועות</h3>
   <p>תוכן שמוזן ע״י המשתמשים (שמות, תיאורים) מוצג כפי שהוזן. אם נתקלתם ברכיב לא נגיש, נשמח לשמוע.</p>
   <h3>רכז/ת הנגישות</h3>
@@ -362,9 +360,6 @@
 "use strict";
 
 /* ---------- הגדרות ---------- */
-// מזהה החשבון ב-Userway (לא סוד; ריק = סרגל מובנה גם בהדגמה). Userway נטען רק במצב הדגמה.
-const USERWAY_ACCOUNT = "USERWAY_ACCOUNT_ID";
-
 const VIEWS = [
   { id: "dashboard", label: "דשבורד" },
   { id: "Customers", label: "לקוחות", add: "לקוח חדש",
@@ -857,7 +852,7 @@ $("chat-form").addEventListener("submit", e => {
   ask(message);
 });
 
-/* ---------- נגישות: הצהרה, Userway בהדגמה, סרגל מובנה במצב אמיתי ---------- */
+/* ---------- נגישות: הצהרה וסרגל מובנה ---------- */
 $("open-statement").addEventListener("click", () => $("statement").showModal());
 $("statement-close").addEventListener("click", () => $("statement").close());
 
@@ -888,17 +883,8 @@ $("a11y-panel").addEventListener("click", e => {
   applyA11y(s);
 });
 
-if (DEMO && /^[A-Za-z0-9]{6,}$/.test(USERWAY_ACCOUNT) && USERWAY_ACCOUNT !== "USERWAY_ACCOUNT_ID") {
-  // רק בהדגמה: אין בדף סוד או נתונים אמיתיים. המיקום (ימין למטה) נקבע בהגדרות החשבון ב-Userway.
-  const s = document.createElement("script");
-  s.src = "https://cdn.userway.org/widget.js"; s.async = true;
-  s.dataset.account = USERWAY_ACCOUNT; s.dataset.position = "5";
-  s.onerror = () => { $("a11y-btn").hidden = false; }; // אם Userway לא נטען, הסרגל המובנה זמין
-  document.body.append(s);
-} else {
-  $("a11y-btn").hidden = false;
-  applyA11y(a11yState());
-}
+$("a11y-btn").hidden = false;
+applyA11y(a11yState());
 
 render();
 if (DEMO || settings().url) loadAll();

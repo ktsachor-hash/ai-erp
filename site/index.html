@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
   /* מדיניות אבטחה. במצב רגיל נטענים רק קבצי האתר, והפנייה היחידה החוצה היא ל-WF2 (https).
-     במצב הדגמה (?demo) אין שרת, ומותר רק Userway לסרגל הנגישות. */
+     במצב הדגמה (?demo) אין שרת, ולכן אין שום פנייה החוצה. */
   (function () {
     var demo = new URLSearchParams(location.search).has("demo");
-    var uw = " https://*.userway.org";
     var csp = demo
-      ? "default-src 'none'; script-src 'self'" + uw + "; style-src 'self' 'unsafe-inline'" + uw + "; img-src 'self' data:" + uw +
-        "; font-src" + uw + "; connect-src" + uw + "; frame-src" + uw + "; base-uri 'none'; form-action 'none'"
-      : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https:; " +
+      ? "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+      :"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https:; " +
         "base-uri 'none'; form-action 'none'";
     var meta = document.createElement("meta");
     meta.httpEquiv = "Content-Security-Policy";
