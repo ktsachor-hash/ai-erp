@@ -83,8 +83,7 @@ def wf_error():
                "## טיפול כללי בשגיאות\nכל תהליך במערכת מוגדר לקרוא לתהליך הזה כשהוא נכשל "
                "(Settings ← Error workflow).\n\nהמנהל מקבל הודעת טלגרם עם שם התהליך, השלב והשגיאה.", 620, 240, 4),
         sticky("פתקית 1", (-60, 170),
-               "### 1. כשתהליך נכשל\n**Error Trigger** מופעל אוטומטית כשתהליך אחר נכשל, ומקבל את פרטי התקלה.\n\n"
-               "אין צורך להפעיל אותו ידנית.", 280, 260),
+               "### 1. כשתהליך נכשל\n**Error Trigger** מופעל אוטומטית כשתהליך אחר נכשל, ומקבל את פרטי התקלה.", 280, 260),
         sticky("פתקית 2", (280, 170),
                "### 2. התראה למנהל\nשולח הודעה בבוט המנהל, רק ל-Chat ID של בעל העסק.\n\n"
                "אם השליחה נכשלת, יש **3 ניסיונות** בהפרש 3 שניות.", 280, 260),
@@ -367,7 +366,7 @@ def llm(name, pos, system, prompt, **extra):
 
 def model(name, pos, temperature):
     return node(name, "@n8n/n8n-nodes-langchain.lmChatOpenAi", 1.2, pos,
-                {"model": {"__rl": True, "mode": "list", "value": "gpt-4.1-mini"},
+                {"model": {"__rl": True, "mode": "list", "value": "gpt-5.4"},
                  "options": {"temperature": temperature}}, OPENAI)
 
 
@@ -486,7 +485,7 @@ def wf4a():
         "לשלוח פעמיים. כשל עובר למסלול השגיאה.",
         "### 5. סימון שנשלחה פנייה\n**Status = Contacted**, כדי ש-WF4b יחפש תשובה ולא יישלח מייל נוסף.",
     ]) + [
-        sticky("פתקית 6", (620, 720), "### מודל OpenAI\nה\"מוח\" של צומת הניסוח: **gpt-4.1-mini**. "
+        sticky("פתקית 6", (620, 720), "### מודל OpenAI\nה\"מוח\" של צומת הניסוח: **gpt-5.4**. "
                "Temperature 0.6 לניסוח טבעי.", 300, 160, 6),
         sticky("פתקית 7", (960, 1080), "### טיפול בשגיאה: סימון\n**Status = EmailError** מוציא את הליד מהתור.",
                300, 200, 3),
@@ -539,7 +538,7 @@ def wf4b():
         "### 5. עדכון סטטוס\nכותב את הסיווג ל-Airtable. תשובה לא צפויה מהמודל נשמרת כ-**Replied**.",
         "### 6. הודעה למנהל\nהודעת טלגרם עם שם הליד, הסיווג ותחילת התשובה.",
     ]) + [
-        sticky("פתקית 7", (960, 720), "### מודל OpenAI\n**gpt-4.1-mini** עם Temperature 0, לסיווג עקבי.", 300, 160, 6),
+        sticky("פתקית 7", (960, 720), "### מודל OpenAI\n**gpt-5.4** עם Temperature 0, לסיווג עקבי.", 300, 160, 6),
     ]
     c = {}
     chain = ["כל 30 דקות", "לידים שקיבלו פנייה", "חיפוש תשובה", "סיווג התשובה", "עדכון סטטוס", "הודעה למנהל"]
@@ -743,7 +742,7 @@ def wf5():
                300, 100, 3),
         sticky("פתקית 5", (1380, -140), "### טיפול בשגיאה: התראה\nהמנהל מקבל את השאלה שלא נענתה.",
                300, 100, 3),
-        sticky("פתקית 6", (-60, 720), "### מודל OpenAI\nה\"מוח\" של הסוכן: **gpt-4.1-mini**, Temperature נמוך "
+        sticky("פתקית 6", (-60, 720), "### מודל OpenAI\nה\"מוח\" של הסוכן: **gpt-5.4**, Temperature נמוך "
                "כדי להיצמד לעובדות.", 300, 200, 6),
         sticky("פתקית 7", (280, 720), "### זיכרון שיחה\nזוכר את 8 ההודעות האחרונות, **בנפרד לכל לקוח**. "
                "נמחק בהפעלה מחדש של n8n.", 300, 200, 6),
@@ -966,7 +965,7 @@ def wf9():
         at(4760, 0, "### 15. תשובה בטלגרם\nשולח את התשובה לבעל העסק.\n\n**3 ניסיונות** בכשל.", "פתקית 16"),
         at(4760, 640, "### החזרה לאפליקציה\n**No Operation**: הצומת האחרון, ולכן התשובה שלו (**text**) חוזרת "
                       "ל-WF13.", "פתקית 17", 7, 220),
-        at(4080, 640, "### מודל OpenAI\n**gpt-4.1-mini** עם Temperature 0.2, כדי להיצמד למספרים.",
+        at(4080, 640, "### מודל OpenAI\n**gpt-5.4** עם Temperature 0.2, כדי להיצמד למספרים.",
            "פתקית 18", 6, 180),
     ]
     c = {}
@@ -1260,6 +1259,20 @@ def wf2():
     return workflow("aierpWF200000001", "WF2 — שער האתר (Webhook ציבורי)", nodes, c)
 
 
+def apply_layout(wf, layout):
+    """The canvas as arranged in the n8n editor (build/layout.json, from build/pull_layout.py)
+    overrides the positions and sticky sizes written in this file."""
+    for n in wf["nodes"]:
+        saved = layout.get(wf["id"], {}).get(n["name"])
+        if not saved:
+            continue
+        n["position"] = saved["position"]
+        for key in ("width", "height"):
+            if saved.get(key):
+                n["parameters"][key] = saved[key]
+    return wf
+
+
 def as_copy(wf):
     """A test copy that can live next to the original on the same server (docs/review-copy.md).
     New ids of the same length (aierpWF... -> aierpCP...), so every cross-workflow reference follows:
@@ -1285,6 +1298,8 @@ if __name__ == "__main__":
     local = json.loads(local_file.read_text(encoding="utf-8")) if local_file.exists() else {}
     if copy and not local:
         print("שימו לב: אין build/local.json, ולכן העותק נבנה עם מצייני מקום.")
+    layout_file = here / "layout.json"
+    layout = json.loads(layout_file.read_text(encoding="utf-8")) if layout_file.exists() else {}
 
     def with_local(text):
         for placeholder, value in local.items():
@@ -1296,6 +1311,7 @@ if __name__ == "__main__":
                          ("WF6.json", wf6()),
                          ("WF7.json", wf7()), ("WF8.json", wf8("DRIVE_FOLDER_ID")), ("WF9.json", wf9()),
                          ("WF13.json", wf13())):
+        wf = apply_layout(wf, layout)
         text = json.dumps(wf, ensure_ascii=False, indent=2)
         (OUT / filename).write_text(text, encoding="utf-8")
         if local:

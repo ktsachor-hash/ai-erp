@@ -47,7 +47,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -106,7 +106,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -140,7 +140,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        1020,
+        1024,
         0
       ],
       "parameters": {
@@ -224,7 +224,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        1700,
+        1696,
         0
       ],
       "parameters": {
@@ -322,8 +322,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        1020,
-        640
+        1040,
+        352
       ],
       "parameters": {
         "operation": "update",
@@ -387,8 +387,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1360,
-        640
+        1376,
+        352
       ],
       "parameters": {
         "chatId": "OWNER_CHAT_ID",
@@ -413,8 +413,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -352
       ],
       "parameters": {
         "content": "## WF1 — אימות חשבונית והכנסה לתור\n**מה עושה:** כל חשבונית חדשה בטבלת Invoices נבדקת, מקבלת מע״מ, סה״כ ומספר עוקב, ונכנסת לתור ההפקה (Status = Queued). WF8 ממשיך משם.\n\n**מה צריך:** Airtable (בסיס AI-ERP), בוט המנהל בטלגרם.\n\n**חשוב:** את הרשומה יוצרים עם CustomerId ו-Amount מלאים (טופס/אפליקציה). שורה ריקה תסומן כשגויה.",
@@ -429,13 +429,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. חשבונית חדשה\n**Airtable Trigger** בודק כל דקה אם נוספה רשומה לטבלת Invoices, לפי השדה **Created**.\n\nכל רשומה חדשה ממשיכה הלאה.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -445,13 +445,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. חישוב מע״מ ובדיקה\n**Edit Fields** (בלי קוד):\n- מע״מ **18%** (17% לפני 01/01/2025)\n- VatAmount ו-Total מעוגלים לאגורות\n- **IsValid**: יש לקוח והסכום גדול מ-0\n\nשינוי שיעור המע״מ נעשה כאן.",
         "width": 300,
-        "height": 340,
+        "height": 164,
         "color": 7
       }
     },
@@ -461,13 +461,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        624,
+        176
       ],
       "parameters": {
         "content": "### 3. הנתונים תקינים?\n**IF** מפצל את הדרך:\n- **true** (למעלה): ממשיכים למספור\n- **false** (למטה): טיפול בשגיאה",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -478,12 +478,12 @@
       "typeVersion": 1,
       "position": [
         960,
-        180
+        176
       ],
       "parameters": {
         "content": "### 4. מספר אחרון\nמחפש ב-Airtable את מספר החשבונית **הגבוה ביותר** (מיון יורד, תוצאה אחת).\n\n**3 ניסיונות** אם Airtable לא עונה.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -493,13 +493,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        180
+        1296,
+        176
       ],
       "parameters": {
         "content": "### 5. מספר עוקב\nמוסיף 1 למספר האחרון, בפורמט **INV-000001**. אם נקלטו כמה חשבוניות יחד, כל אחת מקבלת מספר משלה.\n\nמספר שכבר הוזן ידנית נשמר.",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
@@ -509,13 +509,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1640,
-        180
+        1648,
+        176
       ],
       "parameters": {
         "content": "### 6. כניסה לתור הפקה\nמעדכן את הרשומה: מספר, מע״מ, סה״כ ו-**Status = Queued**.\n\n**3 ניסיונות** אם העדכון נכשל.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -525,13 +525,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        820
+        944,
+        544
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: סימון כשגויה\nחשבונית לא תקינה מקבלת **Status = Invalid** ולא תופק.",
         "width": 300,
-        "height": 220,
+        "height": 92,
         "color": 3
       }
     },
@@ -541,13 +541,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        820
+        1312,
+        512
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם הסיבה, כדי לתקן וליצור את החשבונית מחדש.",
         "width": 300,
-        "height": 220,
+        "height": 108,
         "color": 3
       }
     }

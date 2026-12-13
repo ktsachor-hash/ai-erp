@@ -22,6 +22,7 @@
 !build/
 !build/*.py
 !build/local.example.json
+!build/layout.json
 
 !workflows/
 !workflows/*.json

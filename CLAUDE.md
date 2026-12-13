@@ -7,6 +7,8 @@
 
 - `build/build_workflows.py` הוא **מקור האמת**. הוא יוצר את `workflows/*.json`. לא עורכים JSON ידנית.
   אחרי כל שינוי: `python build/build_workflows.py`, ומכניסים לקומיט גם את ה-JSON.
+- סידור הקנבס (מיקומים, גודל פתקיות) נשמר ב-`build/layout.json` ומנצח את המיקומים שבסקריפט.
+  אחרי סידור בעורך של n8n: לייצא ולהריץ `python build/pull_layout.py <תיקיית הייצוא>`.
 - `templates/invoice.html` תבנית החשבונית. `docs/ai-electronics-faq.md` ו-`docs/policy-summary.md` מסמכי ה-RAG (WF6 קורא אותם).
 - `dashboard.html` אפליקציית הניהול. מדברת רק עם WF13. `?demo` = נתונים בדויים בלי שרת.
 - `site/` אתר החנות הציבורי (סטטי, בלי build). מדבר רק עם WF2 (בלי סוד). הגדרות ב-`site/config.js`; פלטה כחול ומנטה בראש `site/style.css`.

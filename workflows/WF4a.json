@@ -29,7 +29,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -73,7 +73,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -99,7 +99,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1020,
+        1088,
         0
       ],
       "parameters": {
@@ -191,14 +191,14 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        680,
-        580
+        688,
+        384
       ],
       "parameters": {
         "model": {
           "__rl": true,
           "mode": "list",
-          "value": "gpt-4.1-mini"
+          "value": "gpt-5.4"
         },
         "options": {
           "temperature": 0.6
@@ -217,8 +217,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        1020,
-        900
+        1008,
+        368
       ],
       "parameters": {
         "operation": "update",
@@ -282,8 +282,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1360,
-        900
+        1328,
+        368
       ],
       "parameters": {
         "chatId": "OWNER_CHAT_ID",
@@ -308,13 +308,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -352
       ],
       "parameters": {
         "content": "## WF4a — סוכן מכירות: מייל ראשון\n**מה עושה:** כל 3 שעות לוקח **ליד אחד** בסטטוס New, מנסח לו מייל בעזרת AI, שולח ב-Gmail ומסמן **Contacted**.\n\n**ליד אחד בכל הרצה** בכוונה, כדי שטעות לא תשלח עשרות מיילים.\n\n**מה צריך:** Airtable, OpenAI, Gmail, בוט המנהל.",
         "width": 760,
-        "height": 290,
+        "height": 146,
         "color": 4
       }
     },
@@ -324,13 +324,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. כל 3 שעות\n**Schedule Trigger** מפעיל את התהליך.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -340,13 +340,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. ליד שממתין לפנייה\nשולף ליד **אחד** עם Status = New, הוותיק ביותר.\n\nאם אין, התהליך נעצר.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -356,13 +356,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        656,
+        -160
       ],
       "parameters": {
         "content": "### 3. ניסוח המייל\n**LLM Chain** מבקש מהמודל מייל קצר בעברית, עם השם, החברה והמוצר שהליד בחר באתר (**Interest**). ההנחיות לסוכן נמצאות ב-**System Message**.\n\n**3 ניסיונות**, ובכשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 148,
         "color": 7
       }
     },
@@ -372,13 +372,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        180
+        992,
+        192
       ],
       "parameters": {
         "content": "### 4. שליחת המייל\n**Gmail** שולח לכתובת הליד, מימין לשמאל.\n\nבלי ניסיון חוזר אוטומטי, כדי לא לשלוח פעמיים. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -388,13 +388,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        180
+        1296,
+        192
       ],
       "parameters": {
         "content": "### 5. סימון שנשלחה פנייה\n**Status = Contacted**, כדי ש-WF4b יחפש תשובה ולא יישלח מייל נוסף.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -404,13 +404,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        720
+        576,
+        528
       ],
       "parameters": {
-        "content": "### מודל OpenAI\nה\"מוח\" של צומת הניסוח: **gpt-4.1-mini**. Temperature 0.6 לניסוח טבעי.",
+        "content": "### מודל OpenAI\nה\"מוח\" של צומת הניסוח: **gpt-5.4**. Temperature 0.6 לניסוח טבעי.",
         "width": 300,
-        "height": 160,
+        "height": 96,
         "color": 6
       }
     },
@@ -420,13 +420,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        1080
+        912,
+        544
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: סימון\n**Status = EmailError** מוציא את הליד מהתור.",
         "width": 300,
-        "height": 200,
+        "height": 80,
         "color": 3
       }
     },
@@ -436,13 +436,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        1080
+        1232,
+        544
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם פרטי הליד.",
         "width": 300,
-        "height": 200,
+        "height": 80,
         "color": 3
       }
     }

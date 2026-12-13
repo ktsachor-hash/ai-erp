@@ -28,7 +28,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -63,7 +63,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -173,8 +173,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1020,
-        0
+        1104,
+        16
       ],
       "parameters": {
         "url": "https://api.airtable.com/v0/app3ZpR77uY7A3LrF/Products",
@@ -211,8 +211,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1360,
-        0
+        1440,
+        16
       ],
       "parameters": {
         "respondWith": "json",
@@ -228,8 +228,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1020,
-        700
+        1104,
+        368
       ],
       "parameters": {
         "method": "POST",
@@ -257,8 +257,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1360,
-        700
+        1440,
+        368
       ],
       "parameters": {
         "respondWith": "json",
@@ -274,8 +274,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1020,
-        1400
+        1072,
+        752
       ],
       "parameters": {
         "respondWith": "json",
@@ -291,13 +291,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
+        -64,
         -400
       ],
       "parameters": {
         "content": "## WF2 — שער האתר (Webhook ציבורי)\n**מה עושה:** אתר החנות קורא כאן את המוצרים ושולח טופס \"אני מעוניין/ת\". הליד נכנס ל-**Leads**. WF3 מסמן אותו **Review**, והמייל של WF4a נשלח רק אחרי שהמנהל מאשר (משנה ל-New).\n\n**אבטחה:** האתר ציבורי ולכן **אין סוד**. במקומו: רק 2 פעולות, מוצרים בלי שדות פנימיים, ליד עם בדיקת שדות ומלכודת לבוטים, ו-CORS רק לכתובת האתר.\n\n**שגיאות:** 3 ניסיונות בכל קריאה. כשל עובר ל-WF-Error, והאתר מקבל שגיאה כללית.",
         "width": 760,
-        "height": 370,
+        "height": 210,
         "color": 4
       }
     },
@@ -307,13 +307,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        760,
+        768,
         -400
       ],
       "parameters": {
         "content": "### מה מותר\n- **products**: Name, Category, Price, Description, InStock. בלי מזהי רשומות ובלי שדות אחרים.\n- **lead**: שם, אימייל, חברה, מוצר. נכתב רק ל-Leads, בלי Status (WF3 קובע).\n\nאין קריאה של לידים, לקוחות, הזמנות או חשבוניות. אין עדכון ואין מחיקה.",
         "width": 420,
-        "height": 370,
+        "height": 178,
         "color": 5
       }
     },
@@ -323,13 +323,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. בקשה מהאתר\n**Webhook** (POST, נתיב **ai-erp-site**).\n\n**CORS:** רק מכתובת האתר (**SITE_ORIGIN** ב-local.json).\n\nבלי סוד: האתר ציבורי וכל סוד בו היה גלוי.",
         "width": 300,
-        "height": 340,
+        "height": 164,
         "color": 7
       }
     },
@@ -339,13 +339,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. בדיקת הבקשה\n**Edit Fields** (בלי קוד):\n- **error**: הסיבה לדחייה, או ריק\n- **lead**: רק 4 השדות המותרים, אחרי ניקוי\n\nשדה **website** הוא מלכודת: אדם לא רואה אותו, ובוט שממלא אותו נדחה.",
         "width": 300,
-        "height": 340,
+        "height": 164,
         "color": 7
       }
     },
@@ -355,13 +355,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        592,
+        -112
       ],
       "parameters": {
         "content": "### 3. לפי פעולה\n**Switch**: בקשה תקינה הולכת ל-**products** או ל-**lead**. בקשה עם error הולכת ל-**invalid**.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -371,13 +371,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        180
+        1040,
+        192
       ],
       "parameters": {
         "content": "### products: קריאת מוצרים\n**HTTP Request** ל-Airtable (טבלת Products), עד 100, לפי שם.\n\n**3 ניסיונות**.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -387,13 +387,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        180
+        1296,
+        176
       ],
       "parameters": {
         "content": "### products: החזרת מוצרים\n**Respond to Webhook** מחזיר `{ ok, products }`, ובכל מוצר **רק** 5 השדות הציבוריים.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -403,13 +403,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        880
+        1040,
+        544
       ],
       "parameters": {
         "content": "### lead: יצירת ליד\n**HTTP Request** שיוצר רשומה ב-**Leads** עם השדות שעברו בדיקה. המוצר נשמר בשדה **Interest**.\n\nWF3 מזהה את הליד תוך דקה. **3 ניסיונות**.",
-        "width": 300,
-        "height": 340,
+        "width": 294,
+        "height": 132,
         "color": 7
       }
     },
@@ -419,13 +419,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        880
+        1376,
+        544
       ],
       "parameters": {
         "content": "### lead: אישור\nמחזיר 201 `{ ok: true }`, בלי מזהה הרשומה.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -435,13 +435,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        1580
+        992,
+        928
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: בקשה לא תקינה\nתשובת **400** עם הסיבה בעברית, כדי שהאתר יציג אותה.",
         "width": 300,
-        "height": 220,
+        "height": 80,
         "color": 3
       }
     }

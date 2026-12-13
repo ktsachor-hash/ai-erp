@@ -12,7 +12,7 @@
 |---|---|
 | נתונים | Airtable (6 טבלאות) |
 | לוגיקה וסוכנים | n8n: 13 workflows, **בלי אף צומת Code**, פתקית בעברית לכל צומת |
-| AI | OpenAI (`gpt-4.1-mini`, `text-embedding-3-small`), מאגר וקטורי Qdrant |
+| AI | OpenAI (`gpt-5.4`, `text-embedding-3-small`), מאגר וקטורי Qdrant |
 | ממשקים | שני בוטים בטלגרם (לקוחות, מנהל), Gmail, Google Drive, אפליקציית ניהול [`dashboard.html`](dashboard.html), [אתר החנות](site/) |
 
 ## הזרימה העיקרית

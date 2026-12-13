@@ -32,7 +32,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -66,8 +66,8 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        340,
-        640
+        416,
+        480
       ],
       "parameters": {
         "inputSource": "passthrough"
@@ -79,7 +79,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -108,7 +108,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        1020,
+        1024,
         0
       ],
       "parameters": {
@@ -205,7 +205,7 @@
       "type": "n8n-nodes-base.summarize",
       "typeVersion": 1.1,
       "position": [
-        1700,
+        1696,
         0
       ],
       "parameters": {
@@ -246,7 +246,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2040,
+        2048,
         0
       ],
       "parameters": {
@@ -289,7 +289,7 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        2380,
+        2384,
         0
       ],
       "parameters": {
@@ -333,7 +333,7 @@
       "type": "n8n-nodes-base.summarize",
       "typeVersion": 1.1,
       "position": [
-        3060,
+        3056,
         0
       ],
       "parameters": {
@@ -355,7 +355,7 @@
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
       "position": [
-        3400,
+        3408,
         0
       ],
       "parameters": {
@@ -376,7 +376,7 @@
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
       "position": [
-        3740,
+        3744,
         0
       ],
       "parameters": {
@@ -414,7 +414,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4420,
+        4416,
         0
       ],
       "parameters": {
@@ -448,7 +448,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        4760,
+        4768,
         0
       ],
       "parameters": {
@@ -474,8 +474,8 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        4760,
-        640
+        4768,
+        352
       ],
       "parameters": {}
     },
@@ -486,13 +486,13 @@
       "typeVersion": 1.2,
       "position": [
         4080,
-        640
+        336
       ],
       "parameters": {
         "model": {
           "__rl": true,
           "mode": "list",
-          "value": "gpt-4.1-mini"
+          "value": "gpt-5.4"
         },
         "options": {
           "temperature": 0.2
@@ -511,8 +511,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -352
       ],
       "parameters": {
         "content": "## WF9 — סוכן המנהל\n**מה עושה:** עונה לבעל העסק על שאלות כמו \"מה ההכנסות?\", \"כמה הכנסתי בחודש שעבר?\" או \"איזה מוצר הכי נמכר?\".\n\n**המספרים מחושבים מראש** (Edit Fields + Summarize) על 100 החשבוניות ו-100 ההזמנות האחרונות. הסוכן רק מנסח, בלי כלים.\n\n**שתי כניסות:** בוט הטלגרם של המנהל, והצ׳אט באפליקציה (דרך WF13).\n\n**מה צריך:** Airtable, OpenAI, בוט המנהל.",
@@ -527,8 +527,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        760,
-        -360
+        768,
+        -352
       ],
       "parameters": {
         "content": "### מה נחשב מה\n- **הכנסות**: Status = Issued או Paid\n- **לא שולם**: Issued\n- **החודש** ו**החודש שעבר**: לפי Created, שעון ישראל\n- **המוצר המוביל**: הכי הרבה יחידות ב-Orders\n\nכדי לסמן תשלום: לשנות Status ל-**Paid** ב-Airtable.\n\n**שגיאות:** 3 ניסיונות בכל קריאה, ואחר כך WF-Error מודיע למנהל.",
@@ -543,13 +543,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. הודעה מהמנהל\n**Telegram Trigger** של בוט המנהל. כל הודעה מפעילה את התהליך מיד.",
         "width": 300,
-        "height": 300,
+        "height": 92,
         "color": 7
       }
     },
@@ -559,13 +559,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. בעל העסק?\n**IF** על ה-Chat ID: רק בעל העסק נענה.\n\nהודעה מכל אדם אחר נעצרת כאן **בלי תשובה**, כדי לא לחשוף נתונים.",
         "width": 300,
-        "height": 300,
+        "height": 140,
         "color": 7
       }
     },
@@ -575,13 +575,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        820
+        336,
+        608
       ],
       "parameters": {
         "content": "### שאלה מהאפליקציה\n**Execute Workflow Trigger**: הכניסה השנייה. WF13 שולח לכאן את השאלה מהצ׳אט באפליקציה (אחרי אימות הסוד שם).",
         "width": 300,
-        "height": 220,
+        "height": 108,
         "color": 5
       }
     },
@@ -591,13 +591,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        624,
+        176
       ],
       "parameters": {
         "content": "### 3. השאלה\n**Edit Fields** מאחד את שתי הכניסות: טקסט השאלה (עד 1,000 תווים), ומאיפה הגיעה (**telegram** או **app**).",
         "width": 300,
-        "height": 300,
+        "height": 108,
         "color": 7
       }
     },
@@ -608,12 +608,12 @@
       "typeVersion": 1,
       "position": [
         960,
-        180
+        176
       ],
       "parameters": {
         "content": "### 4. חשבוניות אחרונות\nשולף מ-Airtable את **100 החשבוניות האחרונות** (לפי Created).\n\n**3 ניסיונות** בכשל. גם כשאין חשבוניות התהליך ממשיך, והמספרים יהיו 0.",
         "width": 300,
-        "height": 300,
+        "height": 140,
         "color": 7
       }
     },
@@ -623,13 +623,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        180
+        1296,
+        176
       ],
       "parameters": {
         "content": "### 5. נתונים לכל חשבונית\n**Edit Fields** מסמן לכל חשבונית לאיזה סכום היא שייכת (הכנסה, החודש, החודש שעבר, לא שולם).\n\nכך הסיכום הוא חיבור פשוט.",
         "width": 300,
-        "height": 300,
+        "height": 140,
         "color": 7
       }
     },
@@ -639,13 +639,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1640,
-        180
+        1648,
+        176
       ],
       "parameters": {
         "content": "### 6. סיכום\n**Summarize** מחבר כל עמודה לסכום אחד. מכאן ממשיך פריט **אחד** עם כל המספרים.",
         "width": 300,
-        "height": 300,
+        "height": 92,
         "color": 7
       }
     },
@@ -655,13 +655,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1980,
-        180
+        1984,
+        176
       ],
       "parameters": {
         "content": "### 7. הזמנות אחרונות\n**HTTP Request** ל-Airtable (טבלת **Orders** לפי שם): **100 ההזמנות האחרונות**.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 300,
+        "height": 124,
         "color": 7
       }
     },
@@ -672,12 +672,12 @@
       "typeVersion": 1,
       "position": [
         2320,
-        180
+        176
       ],
       "parameters": {
         "content": "### 8. שורה לכל הזמנה\n**Split Out** הופך את רשימת ההזמנות לפריט לכל הזמנה.\n\nאין הזמנות: ממשיך פריט ריק, והתשובה תהיה \"אין עדיין הזמנות\".",
         "width": 300,
-        "height": 300,
+        "height": 140,
         "color": 7
       }
     },
@@ -687,13 +687,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2660,
-        180
+        2656,
+        176
       ],
       "parameters": {
         "content": "### 9. מוצר וכמות\n**Edit Fields** משאיר מכל הזמנה רק את **Product** ואת **Quantity**.",
         "width": 300,
-        "height": 300,
+        "height": 108,
         "color": 7
       }
     },
@@ -703,13 +703,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3000,
-        180
+        3008,
+        176
       ],
       "parameters": {
         "content": "### 10. כמות לפי מוצר\n**Summarize** מחבר את הכמויות **לכל מוצר** (Split by Product).",
         "width": 300,
-        "height": 300,
+        "height": 92,
         "color": 7
       }
     },
@@ -719,13 +719,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3340,
-        180
+        3344,
+        176
       ],
       "parameters": {
         "content": "### 11. מיון לפי כמות\n**Sort**: המוצר עם הכי הרבה יחידות ראשון.",
         "width": 300,
-        "height": 300,
+        "height": 80,
         "color": 7
       }
     },
@@ -736,12 +736,12 @@
       "typeVersion": 1,
       "position": [
         3680,
-        180
+        176
       ],
       "parameters": {
         "content": "### 12. המוצר המוביל\n**Limit**: לוקח רק את הראשון.",
         "width": 300,
-        "height": 300,
+        "height": 92,
         "color": 7
       }
     },
@@ -751,13 +751,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4020,
-        180
+        4048,
+        -160
       ],
       "parameters": {
         "content": "### 13. סוכן המנהל\n**LLM Chain** בלי כלים: מקבל את המספרים (בשקלים), את המוצר המוביל ואת השאלה, ומנסח תשובה קצרה. ההנחיות ב-**System Message**.\n\n**3 ניסיונות**.",
         "width": 300,
-        "height": 300,
+        "height": 140,
         "color": 7
       }
     },
@@ -767,13 +767,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4360,
-        180
+        4368,
+        176
       ],
       "parameters": {
         "content": "### 14. מטלגרם?\n**IF** לפי מקור השאלה:\n- **true**: תשובה בטלגרם\n- **false**: חזרה לאפליקציה",
         "width": 300,
-        "height": 300,
+        "height": 124,
         "color": 7
       }
     },
@@ -783,13 +783,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4700,
-        180
+        4704,
+        176
       ],
       "parameters": {
         "content": "### 15. תשובה בטלגרם\nשולח את התשובה לבעל העסק.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 300,
+        "height": 92,
         "color": 7
       }
     },
@@ -799,13 +799,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4700,
-        820
+        4704,
+        496
       ],
       "parameters": {
         "content": "### החזרה לאפליקציה\n**No Operation**: הצומת האחרון, ולכן התשובה שלו (**text**) חוזרת ל-WF13.",
         "width": 300,
-        "height": 220,
+        "height": 92,
         "color": 7
       }
     },
@@ -815,13 +815,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4020,
-        820
+        4000,
+        480
       ],
       "parameters": {
-        "content": "### מודל OpenAI\n**gpt-4.1-mini** עם Temperature 0.2, כדי להיצמד למספרים.",
+        "content": "### מודל OpenAI\n**gpt-5.4** עם Temperature 0.2, כדי להיצמד למספרים.",
         "width": 300,
-        "height": 180,
+        "height": 84,
         "color": 6
       }
     }

@@ -32,7 +32,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -71,7 +71,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -110,7 +110,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1020,
+        1024,
         0
       ],
       "parameters": {
@@ -175,8 +175,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -352
       ],
       "parameters": {
         "content": "## WF5b — בדיקת הזמנה ללקוח\n**מה עושה:** כלי של סוכן שירות הלקוחות (WF5). מקבל אימייל ומספר הזמנה, ומחזיר את ההזמנה **רק אם שניהם שייכים לאותו לקוח**.\n\n**לא מופעל לבד:** רק WF5 קורא לו.\n\n**מה צריך:** Airtable (טבלאות Orders ו-Customers).",
@@ -191,13 +191,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. בקשת בדיקה\n**Execute Workflow Trigger** מקבל מהסוכן **email** ו-**orderNumber**.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -207,13 +207,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. ההזמנה\n**HTTP Request** ל-Airtable: ההזמנה עם המספר הזה בטבלת **Orders**.\n\nמספר שלא בפורמט ORD-0001 לא נשלח לחיפוש בכלל.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 340,
+        "height": 164,
         "color": 7
       }
     },
@@ -223,13 +223,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        624,
+        176
       ],
       "parameters": {
         "content": "### 3. הלקוח תואם?\nמחפש ב-**Customers** לקוח עם ה-CustomerId של ההזמנה **וגם** עם האימייל שהלקוח מסר.\n\nאימייל עם גרש או רווח לא נשלח לחיפוש.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 340,
+        "height": 164,
         "color": 7
       }
     },
@@ -240,12 +240,12 @@
       "typeVersion": 1,
       "position": [
         960,
-        180
+        176
       ],
       "parameters": {
         "content": "### 4. התוצאה\n**Edit Fields** מחזיר לסוכן רק: found, מספר, מוצר, כמות, סכום, סטטוס, תאריך, וכמה ימים עברו.\n\nאין התאמה: **found = false** ושדות ריקים.",
         "width": 300,
-        "height": 340,
+        "height": 148,
         "color": 7
       }
     }

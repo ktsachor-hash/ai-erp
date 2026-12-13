@@ -8,7 +8,7 @@
 | דרישה | איפה | מצב |
 |---|---|---|
 | שלוש שכבות: Airtable, n8n, אפליקציה | Airtable, `workflows/`, `dashboard.html` | ✅ |
-| OpenAI לצ׳אט ול-embeddings | `gpt-4.1-mini` ב-WF4a, WF4b, WF5, WF9; `text-embedding-3-small` ב-WF5, WF6, WF7 | ✅ |
+| OpenAI לצ׳אט ול-embeddings | `gpt-5.4` ב-WF4a, WF4b, WF5, WF9; `text-embedding-3-small` ב-WF5, WF6, WF7 | ✅ |
 | 4 הטבלאות עם שמות השדות המדויקים, Status טקסט | Invoices, Leads, Products, Tasks | ✅ (Tasks: לוודא שהשם מדויק) |
 | קשרים כמפתחות טקסט (`CUST-0001`) | CustomerId, OrderNumber | ✅ |
 | לקוחות והזמנות: "להחליט ולתעד" | טבלאות Customers ו-Orders, מתועד ב-README | 🟡 ⏳ צריך ליצור את הטבלאות ב-Airtable |

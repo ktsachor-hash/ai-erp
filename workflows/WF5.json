@@ -32,7 +32,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -54,8 +54,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        680,
-        0
+        688,
+        -160
       ],
       "parameters": {
         "chatId": "={{ $('הודעה מלקוח').item.json.message.chat.id }}",
@@ -81,8 +81,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1100,
-        -300
+        1120,
+        -128
       ],
       "parameters": {
         "chatId": "={{ $('הודעה מלקוח').item.json.message.chat.id }}",
@@ -108,8 +108,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1440,
-        -300
+        1504,
+        -128
       ],
       "parameters": {
         "chatId": "OWNER_CHAT_ID",
@@ -134,14 +134,14 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        0,
-        580
+        16,
+        304
       ],
       "parameters": {
         "model": {
           "__rl": true,
           "mode": "list",
-          "value": "gpt-4.1-mini"
+          "value": "gpt-5.4"
         },
         "options": {
           "temperature": 0.2
@@ -160,8 +160,8 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        340,
-        580
+        352,
+        304
       ],
       "parameters": {
         "sessionIdType": "customKey",
@@ -175,8 +175,8 @@
       "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
       "typeVersion": 1.1,
       "position": [
-        680,
-        580
+        624,
+        304
       ],
       "parameters": {
         "mode": "retrieve-as-tool",
@@ -203,8 +203,8 @@
       "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
       "typeVersion": 1.1,
       "position": [
-        1020,
-        580
+        1008,
+        304
       ],
       "parameters": {
         "mode": "retrieve-as-tool",
@@ -231,8 +231,8 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
       "position": [
-        850,
-        1000
+        800,
+        720
       ],
       "parameters": {
         "model": "text-embedding-3-small",
@@ -251,8 +251,8 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        1360,
-        580
+        1696,
+        208
       ],
       "parameters": {
         "name": "order_lookup",
@@ -302,13 +302,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -224,
+        -384
       ],
       "parameters": {
         "content": "## WF5 — סוכן שירות לקוחות (RAG)\n**מה עושה:** לקוח כותב לבוט הטלגרם, הסוכן מחפש במדיניות ובמוצרים שב-Qdrant ועונה **רק לפי מה שמצא**. בבדיקת הזמנה הוא מבקש אימייל ומספר הזמנה, ובודק אותם ב-WF5b.\n\n**לפני הפעלה:** להריץ את WF6 ו-WF7, ולייבא את WF5b.\n\n**מה צריך:** בוט הלקוחות, OpenAI, Qdrant, בוט המנהל (להתראות).",
         "width": 760,
-        "height": 290,
+        "height": 162,
         "color": 4
       }
     },
@@ -318,13 +318,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -96,
+        -112
       ],
       "parameters": {
         "content": "### 1. הודעה מלקוח\n**Telegram Trigger** של בוט הלקוחות. כל הודעה מפעילה את התהליך מיד.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -334,13 +334,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        304,
+        -144
       ],
       "parameters": {
         "content": "### 2. סוכן שירות לקוחות\n**AI Agent** שמחליט איפה לחפש ומנסח תשובה. הטון והגבולות נמצאים ב-**System Message**.\n\n**3 ניסיונות**, ובכשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
@@ -350,13 +350,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        592,
+        -272
       ],
       "parameters": {
         "content": "### 3. תשובה ללקוח\nשולח את התשובה לאותה שיחה.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -366,8 +366,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1040,
-        -140
+        1008,
+        16
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: התנצלות\nהלקוח מקבל הודעה ברורה ומספר טלפון.",
@@ -382,8 +382,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1380,
-        -140
+        1392,
+        16
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: התראה\nהמנהל מקבל את השאלה שלא נענתה.",
@@ -398,13 +398,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        720
+        -112,
+        432
       ],
       "parameters": {
-        "content": "### מודל OpenAI\nה\"מוח\" של הסוכן: **gpt-4.1-mini**, Temperature נמוך כדי להיצמד לעובדות.",
+        "content": "### מודל OpenAI\nה\"מוח\" של הסוכן: **gpt-5.4**, Temperature נמוך כדי להיצמד לעובדות.",
         "width": 300,
-        "height": 200,
+        "height": 88,
         "color": 6
       }
     },
@@ -414,13 +414,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        720
+        240,
+        432
       ],
       "parameters": {
         "content": "### זיכרון שיחה\nזוכר את 8 ההודעות האחרונות, **בנפרד לכל לקוח**. נמחק בהפעלה מחדש של n8n.",
         "width": 300,
-        "height": 200,
+        "height": 88,
         "color": 6
       }
     },
@@ -430,13 +430,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        720
+        688,
+        416
       ],
       "parameters": {
         "content": "### חיפוש במדיניות\nכלי של הסוכן: שולף מ-Qdrant את 8 הקטעים הדומים ביותר לשאלה.",
         "width": 300,
-        "height": 200,
+        "height": 88,
         "color": 6
       }
     },
@@ -446,13 +446,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        720
+        1104,
+        416
       ],
       "parameters": {
         "content": "### חיפוש מוצרים\nכלי של הסוכן: מוצא מוצרים מתאימים, עם מחיר ומלאי.",
         "width": 300,
-        "height": 200,
+        "height": 88,
         "color": 6
       }
     },
@@ -462,13 +462,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        790,
-        1140
+        704,
+        848
       ],
       "parameters": {
         "content": "### Embeddings\nהופך את השאלה לווקטור, באותו מודל ששימש לשמירה.",
         "width": 300,
-        "height": 160,
+        "height": 96,
         "color": 6
       }
     },
@@ -478,13 +478,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        720
+        1600,
+        368
       ],
       "parameters": {
         "content": "### order_lookup: בדיקת הזמנה\nכלי של הסוכן: מפעיל את **WF5b** עם האימייל ומספר ההזמנה שהלקוח מסר.\n\nמחזיר הזמנה **רק אם שני הפרטים תואמים**, וכך מי שיודע רק אימייל לא רואה הזמנות של אחרים.",
         "width": 300,
-        "height": 260,
+        "height": 148,
         "color": 6
       }
     }

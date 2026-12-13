@@ -29,7 +29,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -65,7 +65,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -112,7 +112,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1020,
+        1024,
         0
       ],
       "parameters": {
@@ -193,8 +193,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1700,
-        -260
+        1696,
+        -256
       ],
       "parameters": {
         "method": "POST",
@@ -223,7 +223,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2040,
+        2048,
         0
       ],
       "parameters": {
@@ -270,7 +270,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2380,
+        2448,
         0
       ],
       "parameters": {
@@ -305,7 +305,7 @@
       "typeVersion": 4.2,
       "position": [
         2720,
-        -260
+        -256
       ],
       "parameters": {
         "method": "POST",
@@ -334,7 +334,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3060,
+        3056,
         0
       ],
       "parameters": {
@@ -365,7 +365,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3400,
+        3408,
         0
       ],
       "parameters": {
@@ -398,7 +398,7 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        3740,
+        3744,
         0
       ],
       "parameters": {
@@ -508,8 +508,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.1,
       "position": [
-        4080,
-        520
+        4064,
+        528
       ],
       "parameters": {
         "operation": "update",
@@ -573,8 +573,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        4420,
-        520
+        4416,
+        528
       ],
       "parameters": {
         "chatId": "OWNER_CHAT_ID",
@@ -599,8 +599,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -900
+        -64,
+        -896
       ],
       "parameters": {
         "content": "## WF8 — הפקת חשבונית PDF והעלאה לדרייב\n**מה עושה:** כל דקה לוקח חשבונית אחת מהתור (Status = Queued), ממלא תבנית HTML בעברית, הופך אותה ל-PDF בעזרת Google Drive בלבד (בלי שירות חיצוני), ושומר את הקישור ב-**PdfUrl**.\n\n**תיקיות:** שנה ובתוכה חודש (למשל 2026/03), לפי תאריך החשבונית. החוק מחייב לשמור 7 שנים.\n\n**מה צריך:** Airtable, Google Drive, בוט המנהל בטלגרם.",
@@ -615,13 +615,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -440
+        -64,
+        -128
       ],
       "parameters": {
         "content": "### 1. כל דקה\n**Schedule Trigger** מפעיל את התהליך פעם בדקה.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -631,13 +631,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        -440
+        288,
+        -160
       ],
       "parameters": {
         "content": "### 2. חשבוניות בתור\nשולף מ-Airtable **חשבונית אחת** עם **Status = Queued** ובלי PdfUrl.\n\nאחת בכל דקה, כדי ששתי חשבוניות לא ייצרו שתי תיקיות לאותו חודש. אם אין, התהליך נעצר כאן.",
         "width": 300,
-        "height": 340,
+        "height": 148,
         "color": 7
       }
     },
@@ -647,13 +647,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        -440
+        624,
+        -160
       ],
       "parameters": {
         "content": "### 3. בניית HTML\n**תבנית החשבונית** (עברית, מימין לשמאל). הנתונים נשתלים בתוך הסוגריים המסולסלים. גם **year** ו-**month** לתיקייה.\n\nלשינוי העיצוב או פרטי העסק עורכים את תיבת הטקסט **html**.",
         "width": 300,
-        "height": 340,
+        "height": 148,
         "color": 7
       }
     },
@@ -664,12 +664,12 @@
       "typeVersion": 1,
       "position": [
         960,
-        -440
+        -144
       ],
       "parameters": {
         "content": "### 4. תיקיית השנה\n**HTTP Request** ל-Drive: מחפש תיקייה בשם השנה (למשל **2026**) בתוך תיקיית החשבוניות.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -679,13 +679,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        -440
+        1264,
+        -144
       ],
       "parameters": {
         "content": "### 5. יש תיקיית שנה?\n**IF**:\n- **true**: ממשיכים\n- **false**: יוצרים אותה (למעלה)",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -695,13 +695,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1980,
-        -440
+        1968,
+        -144
       ],
       "parameters": {
         "content": "### 6. תיקיית החודש\nאותו חיפוש, לתיקייה בשם החודש (**01** עד **12**) בתוך תיקיית השנה.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
@@ -711,13 +711,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2320,
-        -440
+        2352,
+        128
       ],
       "parameters": {
         "content": "### 7. יש תיקיית חודש?\n**IF**:\n- **true**: ממשיכים\n- **false**: יוצרים אותה (למעלה)",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
@@ -727,13 +727,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3000,
-        -440
+        3040,
+        160
       ],
       "parameters": {
         "content": "### 8. יצירת מסמך בדרייב\n**HTTP Request** מעלה את ה-HTML לתיקיית החודש ומבקש להמיר אותו ל-Google Doc.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 128,
         "color": 7
       }
     },
@@ -743,13 +743,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3340,
-        -440
+        3328,
+        -112
       ],
       "parameters": {
         "content": "### 9. המרה ל-PDF\nמבקש מדרייב לייצא את המסמך כקובץ **PDF**.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -759,13 +759,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3680,
-        -440
+        3648,
+        -112
       ],
       "parameters": {
         "content": "### 10. העלאת PDF\nשומר את ה-PDF **בתיקיית החודש**, בשם מספר החשבונית.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -775,13 +775,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4020,
-        -440
+        3984,
+        -112
       ],
       "parameters": {
         "content": "### 11. שמירת הקישור\nכותב ב-Airtable את הקישור לקובץ (**PdfUrl**) ומעדכן **Status = Issued**.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -791,13 +791,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1640,
-        -620
+        1600,
+        -400
       ],
       "parameters": {
         "content": "### יצירת תיקיית שנה\n**HTTP Request** שיוצר את תיקיית השנה בתוך תיקיית החשבוניות. קורה פעם בשנה.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 260,
+        "height": 116,
         "color": 7
       }
     },
@@ -807,13 +807,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2660,
-        -620
+        2624,
+        -400
       ],
       "parameters": {
         "content": "### יצירת תיקיית חודש\nיוצר את תיקיית החודש בתוך תיקיית השנה. קורה פעם בחודש.\n\n**3 ניסיונות**. כשל עובר למסלול השגיאה.",
         "width": 300,
-        "height": 260,
+        "height": 116,
         "color": 7
       }
     },
@@ -823,13 +823,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        940,
-        -780
+        944,
+        -528
       ],
       "parameters": {
         "content": "## 📁 תיקיית שנה וחודש\nחיפוש תיקיית השנה ותיקיית החודש בדרייב. אם חסרה, יוצרים אותה (למעלה).",
         "width": 2040,
-        "height": 940,
+        "height": 684,
         "color": 2
       }
     },
@@ -839,13 +839,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4020,
-        700
+        4016,
+        704
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: סימון\n**Status = PdfError** מוציא את החשבונית מהתור, כדי שלא תנסה שוב ושוב בכל דקה.",
         "width": 300,
-        "height": 220,
+        "height": 92,
         "color": 3
       }
     },
@@ -855,13 +855,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4360,
-        700
+        4368,
+        704
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: התראה\nהמנהל מקבל הודעת טלגרם עם מספר החשבונית והוראה לניסיון חוזר.",
         "width": 300,
-        "height": 220,
+        "height": 108,
         "color": 3
       }
     }

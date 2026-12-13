@@ -20,7 +20,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -46,8 +46,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -300
+        -64,
+        -304
       ],
       "parameters": {
         "content": "## טיפול כללי בשגיאות\nכל תהליך במערכת מוגדר לקרוא לתהליך הזה כשהוא נכשל (Settings ← Error workflow).\n\nהמנהל מקבל הודעת טלגרם עם שם התהליך, השלב והשגיאה.",
@@ -62,13 +62,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        170
+        -64,
+        176
       ],
       "parameters": {
-        "content": "### 1. כשתהליך נכשל\n**Error Trigger** מופעל אוטומטית כשתהליך אחר נכשל, ומקבל את פרטי התקלה.\n\nאין צורך להפעיל אותו ידנית.",
+        "content": "### 1. כשתהליך נכשל\n**Error Trigger** מופעל אוטומטית כשתהליך אחר נכשל, ומקבל את פרטי התקלה.",
         "width": 280,
-        "height": 260,
+        "height": 84,
         "color": 7
       }
     },
@@ -78,13 +78,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        170
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. התראה למנהל\nשולח הודעה בבוט המנהל, רק ל-Chat ID של בעל העסק.\n\nאם השליחה נכשלת, יש **3 ניסיונות** בהפרש 3 שניות.",
         "width": 280,
-        "height": 260,
+        "height": 132,
         "color": 7
       }
     }

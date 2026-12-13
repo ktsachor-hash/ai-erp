@@ -20,7 +20,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -46,7 +46,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -69,8 +69,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -352
       ],
       "parameters": {
         "content": "## WF6 — מדיניות העסק אל המאגר הווקטורי\n**מה עושה:** מוחק את מאגר המדיניות הקודם, חותך את מסמך המדיניות לקטעים, ושומר אותם ב-Qdrant (אוסף **ai_erp_policy**).\n\n**מתי מריצים:** ידנית (Execute workflow), אחרי כל שינוי במדיניות.\n\n**מה צריך:** Qdrant, OpenAI.",
@@ -85,13 +85,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. הפעלה ידנית\nמריצים בלחיצה על **Execute workflow**.",
         "width": 300,
-        "height": 340,
+        "height": 80,
         "color": 7
       }
     },
@@ -101,13 +101,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. ניקוי מאגר המדיניות\nמוחק את האוסף הקודם, כדי שהרצה חוזרת לא תיצור כפילויות.\n\n**3 ניסיונות** בכשל.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -117,13 +117,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        624,
+        176
       ],
       "parameters": {
         "content": "### 3. מסמך המדיניות\n**Edit Fields** שמכיל את כל המדיניות והשאלות והתשובות.\n\nלשינוי מדיניות עורכים את תיבת הטקסט **policy** ומריצים שוב.",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
@@ -133,13 +133,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        180
+        1008,
+        192
       ],
       "parameters": {
         "content": "### 4. שמירה ב-Qdrant\nשומר את הקטעים והווקטורים שלהם. המאגר נשמר גם אחרי הפעלה מחדש של n8n.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -149,7 +149,7 @@
       "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
       "typeVersion": 1.1,
       "position": [
-        1020,
+        1024,
         0
       ],
       "parameters": {
@@ -174,8 +174,8 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
       "position": [
-        680,
-        580
+        768,
+        416
       ],
       "parameters": {
         "model": "text-embedding-3-small",
@@ -194,8 +194,8 @@
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
       "position": [
-        1020,
-        580
+        1312,
+        272
       ],
       "parameters": {
         "jsonMode": "expressionData",
@@ -210,8 +210,8 @@
       "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
       "typeVersion": 1,
       "position": [
-        1360,
-        900
+        1312,
+        608
       ],
       "parameters": {
         "chunkSize": 1000,
@@ -225,13 +225,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        720
+        656,
+        576
       ],
       "parameters": {
         "content": "### Embeddings\nהופך כל קטע טקסט לווקטור (מספרים) בעזרת OpenAI **text-embedding-3-small**, כדי שאפשר יהיה לחפש לפי משמעות.",
         "width": 300,
-        "height": 200,
+        "height": 136,
         "color": 6
       }
     },
@@ -241,13 +241,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        720
+        1408,
+        368
       ],
       "parameters": {
         "content": "### טעינת הטקסט\nמגדיר **איזה טקסט** נכנס למאגר.",
         "width": 300,
-        "height": 140,
+        "height": 80,
         "color": 6
       }
     },
@@ -257,13 +257,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        1040
+        1216,
+        752
       ],
       "parameters": {
         "content": "### חיתוך לקטעים\nמחלק טקסט ארוך לקטעים של עד 1000 תווים, עם חפיפה של 150, כדי שהסוכן ישלוף רק את החלק הרלוונטי.",
         "width": 300,
-        "height": 200,
+        "height": 104,
         "color": 6
       }
     }

@@ -35,7 +35,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        340,
+        336,
         0
       ],
       "parameters": {
@@ -82,7 +82,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        680,
+        688,
         0
       ],
       "parameters": {
@@ -226,8 +226,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1020,
-        0
+        1776,
+        -16
       ],
       "parameters": {
         "method": "GET",
@@ -269,8 +269,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1360,
-        0
+        2112,
+        -16
       ],
       "parameters": {
         "respondWith": "json",
@@ -286,8 +286,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1020,
-        700
+        1072,
+        176
       ],
       "parameters": {
         "method": "POST",
@@ -315,8 +315,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1360,
-        700
+        1408,
+        176
       ],
       "parameters": {
         "respondWith": "json",
@@ -332,8 +332,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        1020,
-        1400
+        1072,
+        544
       ],
       "parameters": {
         "workflowId": {
@@ -360,8 +360,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1360,
-        1400
+        1408,
+        544
       ],
       "parameters": {
         "respondWith": "json",
@@ -377,8 +377,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1020,
-        2100
+        1056,
+        896
       ],
       "parameters": {
         "respondWith": "json",
@@ -394,13 +394,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -360
+        -64,
+        -352
       ],
       "parameters": {
         "content": "## WF13 — שער האפליקציה (Webhook)\n**מה עושה:** כל קריאה וכתיבה של אפליקציית הניהול עוברת כאן. גוף הבקשה: `{ action, table, payload }`, ולצ׳אט `{ action: \"chat\", message }`.\n\n**אבטחה:** הכתובת ציבורית, לכן יש **סוד בכותרת X-Api-Key**, רשימה סגורה של טבלאות ופעולות, ובדיקת קלט. מפתח Airtable לא יוצא מ-n8n.\n\n**שגיאות:** 3 ניסיונות בכל קריאה. כשל עובר ל-WF-Error (התראה למנהל), והאפליקציה מקבלת שגיאה כללית.",
         "width": 760,
-        "height": 330,
+        "height": 202,
         "color": 4
       }
     },
@@ -410,13 +410,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        760,
-        -360
+        768,
+        -352
       ],
       "parameters": {
         "content": "### הרשימה הסגורה\n- **list**: Invoices, Leads, Products, Tasks, Customers, Orders (100 החדשות)\n- **create**: Invoices, Leads, Customers, Orders, Tasks\n- **chat**: הודעה עד 500 תווים\n\nאין עדכון ואין מחיקה. יצירה ב-Invoices וב-Leads מפעילה את **WF1** ו-**WF3** (הטריגרים שלהם רואים רשומה חדשה).",
         "width": 420,
-        "height": 330,
+        "height": 186,
         "color": 5
       }
     },
@@ -426,13 +426,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        180
+        -64,
+        176
       ],
       "parameters": {
         "content": "### 1. בקשה מהאפליקציה\n**Webhook** (POST, נתיב **ai-erp-app**).\n\n**אימות:** Header Auth. בקשה בלי הסוד הנכון נדחית ע״י n8n (403) ולא נכנסת לתהליך.\n\nCORS פתוח, כי האפליקציה היא קובץ HTML.",
         "width": 300,
-        "height": 340,
+        "height": 148,
         "color": 7
       }
     },
@@ -442,13 +442,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        180
+        288,
+        176
       ],
       "parameters": {
         "content": "### 2. בדיקת הבקשה\n**Edit Fields** (בלי קוד):\n- **error**: הסיבה לדחייה, או ריק\n- **fields**: רק השדות המותרים לטבלה, אחרי ניקוי\n\nשדה שלא ברשימה לא נכתב. אובייקט במקום טקסט או מספר נדחה.",
         "width": 300,
-        "height": 340,
+        "height": 180,
         "color": 7
       }
     },
@@ -458,13 +458,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        620,
-        180
+        592,
+        -112
       ],
       "parameters": {
         "content": "### 3. לפי פעולה\n**Switch**: בקשה תקינה (error ריק) הולכת לפי action: **list**, **create**, **chat**. בקשה עם error הולכת ל-**invalid**.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -474,13 +474,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        180
+        1712,
+        160
       ],
       "parameters": {
         "content": "### list: קריאת טבלה\n**HTTP Request** ל-Airtable API (עם ה-credential של Airtable): **100 הרשומות החדשות** (מוצרים ומשימות לפי שם).\n\n**3 ניסיונות**.",
         "width": 300,
-        "height": 340,
+        "height": 132,
         "color": 7
       }
     },
@@ -490,13 +490,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        180
+        2048,
+        160
       ],
       "parameters": {
         "content": "### list: החזרת רשימה\n**Respond to Webhook** מחזיר `{ ok, records }`, כל רשומה עם id והשדות שלה. טבלה ריקה מחזירה רשימה ריקה.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -506,13 +506,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        880
+        1008,
+        320
       ],
       "parameters": {
         "content": "### create: כתיבה לטבלה\n**HTTP Request** שיוצר רשומה רק עם השדות שעברו בדיקה.\n\n**3 ניסיונות**.",
         "width": 300,
-        "height": 340,
+        "height": 116,
         "color": 7
       }
     },
@@ -522,13 +522,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        880
+        1344,
+        320
       ],
       "parameters": {
         "content": "### create: אישור יצירה\nמחזיר 201 עם מזהה הרשומה החדשה.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -538,13 +538,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        1580
+        1008,
+        720
       ],
       "parameters": {
         "content": "### chat: שאלה לסוכן המנהל\n**Execute Workflow** מפעיל את **WF9** עם השאלה ומחכה לתשובה. כך יש סוכן אחד לטלגרם ולאפליקציה.",
         "width": 300,
-        "height": 340,
+        "height": 100,
         "color": 7
       }
     },
@@ -554,13 +554,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        1580
+        1344,
+        720
       ],
       "parameters": {
         "content": "### chat: תשובת הצ׳אט\nמחזיר `{ ok, reply }`.",
         "width": 300,
-        "height": 340,
+        "height": 84,
         "color": 7
       }
     },
@@ -570,13 +570,13 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        960,
-        2280
+        992,
+        1088
       ],
       "parameters": {
         "content": "### טיפול בשגיאה: בקשה לא תקינה\nתשובת **400** עם הסיבה בעברית, כדי שהאפליקציה תציג אותה.",
         "width": 300,
-        "height": 220,
+        "height": 92,
         "color": 3
       }
     }
