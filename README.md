@@ -163,7 +163,25 @@ build/              הסקריפט שבונה את ה-JSON, וכלי בדיקה 
 
 ## צילומי מסך של האוטומציות
 
-_(יתווספו ל-`docs/screenshots/` אחרי הבדיקה החיה. הרשימה ב-[docs/demo.md](docs/demo.md).)_
+כל ה-workflows מפורסמים (Published) ומסומנים בתגית AI-ERP. לכל צומת יש פתקית בעברית. לחיצה על תמונה פותחת אותה בגודל מלא.
+
+![רשימת ה-workflows](docs/screenshots/n8n-list.png)
+
+| | |
+|---|---|
+| **WF1: אימות חשבונית** ![WF1](docs/screenshots/n8n-wf1.png) | **WF8: חשבונית PDF בדרייב** ![WF8](docs/screenshots/n8n-wf8.png) |
+| **WF2: שער האתר** ![WF2](docs/screenshots/n8n-wf2.png) | **WF3: קליטת ליד** ![WF3](docs/screenshots/n8n-wf3.png) |
+| **WF4a: מייל ראשון לליד** ![WF4a](docs/screenshots/n8n-wf4a.png) | **WF4b: בדיקת תשובות** ![WF4b](docs/screenshots/n8n-wf4b.png) |
+| **WF5: סוכן שירות לקוחות (RAG)** ![WF5](docs/screenshots/n8n-wf5.png) | **WF5b: בדיקת הזמנה** ![WF5b](docs/screenshots/n8n-wf5b.png) |
+| **WF6: מדיניות אל Qdrant** ![WF6](docs/screenshots/n8n-wf6.png) | **WF7: מוצרים אל Qdrant** ![WF7](docs/screenshots/n8n-wf7.png) |
+| **WF9: סוכן המנהל** ![WF9](docs/screenshots/n8n-wf9.png) | **WF13: שער האפליקציה** ![WF13](docs/screenshots/n8n-wf13.png) |
+| **WF-Error: התראה על תקלות** ![WF-Error](docs/screenshots/n8n-error.png) | |
+
+הרצות מוצלחות:
+
+| | |
+|---|---|
+| **WF9** ![הרצה של WF9](docs/screenshots/n8n-execution-wf9.png) | **WF13** ![הרצה של WF13](docs/screenshots/n8n-execution-wf13.png) |
 
 ## אבטחה
 
