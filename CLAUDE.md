@@ -37,8 +37,8 @@ WF5b (4, בדיקת הזמנה) והכלי order_lookup ב-WF5, WF8 עם תיק�
 ## נשאר
 
 הכול לפי `docs/setup-live.md`: טבלאות Customers ו-Orders ושדה Interest, credential ל-WF13, ייבוא ובדיקה חיה
-(WF9, WF13, WF5+WF5b, WF8, WF2), `SITE_ORIGIN` ו-`site/config.js`, פרסום, צילומי n8n, GitHub Pages,
-ופרטי איש קשר בהצהרת הנגישות ב-`dashboard.html` וב-`site/app.js`. הפירוט ב-`docs/gap-analysis.md`.
+(WF9, WF13, WF5+WF5b, WF8, WF2), `SITE_ORIGIN` ו-`site/config.js`, פרסום, צילומי n8n, GitHub Pages.
+הפירוט ב-`docs/gap-analysis.md`.
 
 ## מה אפשר בסביבת ענן
 
