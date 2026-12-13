@@ -44,7 +44,7 @@
           "mode": "id",
           "value": "tblL1tMaEgYd06D7V"
         },
-        "filterByFormula": "AND({Status}='Queued', {PdfUrl}='')",
+        "filterByFormula": "AND(LOWER(TRIM({Status}))='queued', {PdfUrl}='')",
         "returnAll": false,
         "limit": 1,
         "options": {}
@@ -635,7 +635,7 @@
         -160
       ],
       "parameters": {
-        "content": "### 2. חשבוניות בתור\nשולף מ-Airtable **חשבונית אחת** עם **Status = Queued** ובלי PdfUrl.\n\nאחת בכל דקה, כדי ששתי חשבוניות לא ייצרו שתי תיקיות לאותו חודש. אם אין, התהליך נעצר כאן.",
+        "content": "### 2. חשבוניות בתור\nשולף מ-Airtable **חשבונית אחת** עם **Status = Queued** ובלי PdfUrl (סלחני להקלדה: גם queued).\n\nאחת בכל דקה, כדי ששתי חשבוניות לא ייצרו שתי תיקיות לאותו חודש. אם אין, התהליך נעצר כאן.",
         "width": 300,
         "height": 148,
         "color": 7
