@@ -44,7 +44,7 @@
           "mode": "id",
           "value": "tbl4V9URKy0FMUZ89"
         },
-        "filterByFormula": "{Status}='New'",
+        "filterByFormula": "LOWER(TRIM({Status}))='new'",
         "options": {},
         "returnAll": false,
         "limit": 1,
@@ -344,7 +344,7 @@
         176
       ],
       "parameters": {
-        "content": "### 2. ליד שממתין לפנייה\nשולף ליד **אחד** עם Status = New, הוותיק ביותר.\n\nאם אין, התהליך נעצר.",
+        "content": "### 2. ליד שממתין לפנייה\nשולף ליד **אחד** עם Status = New, הוותיק ביותר.\n\nסלחני להקלדה: גם new או NEW, ועם רווחים.\n\nאם אין, התהליך נעצר.",
         "width": 300,
         "height": 116,
         "color": 7

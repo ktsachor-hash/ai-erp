@@ -234,7 +234,7 @@ def wf8(folder_id):
              {"rule": {"interval": [{"field": "minutes", "minutesInterval": 1}]}}),
         node("חשבוניות בתור", "n8n-nodes-base.airtable", 2.1, (340, 0),
              {"operation": "search", "base": rid(BASE), "table": rid(INVOICES),
-              "filterByFormula": "AND({Status}='Queued', {PdfUrl}='')", "returnAll": False, "limit": 1,
+              "filterByFormula": "AND(LOWER(TRIM({Status}))='queued', {PdfUrl}='')", "returnAll": False, "limit": 1,
               "options": {}}, AIRTABLE, **RETRY),
         fields("בניית HTML", (680, 0), [
             ("recordId", "={{ $json.id }}", "string"),
@@ -278,7 +278,7 @@ def wf8(folder_id):
                "בוט המנהל בטלגרם.", 760, 330, 4),
         sticky("פתקית 1", (-60, -440), "### 1. כל דקה\n**Schedule Trigger** מפעיל את התהליך פעם בדקה.", 300, 340),
         sticky("פתקית 2", (280, -440),
-               "### 2. חשבוניות בתור\nשולף מ-Airtable **חשבונית אחת** עם **Status = Queued** ובלי PdfUrl.\n\n"
+               "### 2. חשבוניות בתור\nשולף מ-Airtable **חשבונית אחת** עם **Status = Queued** ובלי PdfUrl (סלחני להקלדה: גם queued).\n\n"
                "אחת בכל דקה, כדי ששתי חשבוניות לא ייצרו שתי תיקיות לאותו חודש. אם אין, התהליך נעצר כאן.", 300, 340),
         sticky("פתקית 3", (620, -440),
                "### 3. בניית HTML\n**תבנית החשבונית** (עברית, מימין לשמאל). הנתונים נשתלים בתוך הסוגריים "
@@ -456,7 +456,7 @@ def wf4a():
     nodes = [
         node("כל 3 שעות", "n8n-nodes-base.scheduleTrigger", 1.2, (0, 0),
              {"rule": {"interval": [{"field": "hours", "hoursInterval": 3}]}}),
-        leads_search("ליד שממתין לפנייה", (340, 0), "{Status}='New'", limit=1, sort="Created"),
+        leads_search("ליד שממתין לפנייה", (340, 0), "LOWER(TRIM({Status}))='new'", limit=1, sort="Created"),
         llm("ניסוח המייל", (680, 0), system,
             "=שם הליד: {{ $json.Name }}\nחברה: {{ $json.Company || 'לא ידוע' }}\n"
             "מוצר שהתעניין בו: {{ $json.Interest || 'לא צוין' }}", **{**RETRY, **on_error}),
@@ -477,7 +477,7 @@ def wf4a():
                "כדי שטעות לא תשלח עשרות מיילים.\n\n**מה צריך:** Airtable, OpenAI, Gmail, בוט המנהל.", 760, 290, 4),
     ] + notes([
         "### 1. כל 3 שעות\n**Schedule Trigger** מפעיל את התהליך.",
-        "### 2. ליד שממתין לפנייה\nשולף ליד **אחד** עם Status = New, הוותיק ביותר.\n\nאם אין, התהליך נעצר.",
+        "### 2. ליד שממתין לפנייה\nשולף ליד **אחד** עם Status = New, הוותיק ביותר.\n\nסלחני להקלדה: גם new או NEW, ועם רווחים.\n\nאם אין, התהליך נעצר.",
         "### 3. ניסוח המייל\n**LLM Chain** מבקש מהמודל מייל קצר בעברית, עם השם, החברה והמוצר שהליד בחר "
         "באתר (**Interest**). ההנחיות לסוכן נמצאות ב-**System "
         "Message**.\n\n**3 ניסיונות**, ובכשל עובר למסלול השגיאה.",
@@ -862,12 +862,12 @@ def at(x, y, sticky_text, name, color=7, height=300):
 
 def wf9():
     f = "($json.fields ?? $json)"
-    status = f"String({f}.Status ?? '')"
+    status = f"String({f}.Status ?? '').trim().toLowerCase()"  # forgiving: "paid", "Paid " and "PAID" all count
     total = f"Number({f}.Total ?? 0)"
     this_month = (f"({f}.Created ? DateTime.fromISO({f}.Created).setZone('Asia/Jerusalem').toFormat('yyyy-MM') === "
                   "$now.setZone('Asia/Jerusalem').toFormat('yyyy-MM') : false)")
     last_month = this_month.replace("$now.setZone('Asia/Jerusalem')", "$now.setZone('Asia/Jerusalem').minus({ months: 1 })")
-    revenue = f"['Issued', 'Paid'].includes({status})"
+    revenue = f"['issued', 'paid'].includes({status})"
     sums = ["Count", "Revenue", "MonthRevenue", "LastMonthRevenue", "Unpaid", "UnpaidCount"]
     asked = "$('השאלה').first().json"
     s = "$('סיכום').first().json"
@@ -901,8 +901,8 @@ def wf9():
             ("Revenue", f"={{{{ {revenue} ? {total} : 0 }}}}", "number"),
             ("MonthRevenue", f"={{{{ {revenue} && {this_month} ? {total} : 0 }}}}", "number"),
             ("LastMonthRevenue", f"={{{{ {revenue} && {last_month} ? {total} : 0 }}}}", "number"),
-            ("Unpaid", f"={{{{ {status} === 'Issued' ? {total} : 0 }}}}", "number"),
-            ("UnpaidCount", f"={{{{ {status} === 'Issued' ? 1 : 0 }}}}", "number"),
+            ("Unpaid", f"={{{{ {status} === 'issued' ? {total} : 0 }}}}", "number"),
+            ("UnpaidCount", f"={{{{ {status} === 'issued' ? 1 : 0 }}}}", "number"),
         ]),
         node("סיכום", "n8n-nodes-base.summarize", 1.1, (1700, 0),
              {"fieldsToSummarize": {"values": [{"aggregation": "sum", "field": k} for k in sums]}, "options": {}}),
@@ -933,7 +933,7 @@ def wf9():
         sticky("פתקית מקרא", (760, -360),
                "### מה נחשב מה\n- **הכנסות**: Status = Issued או Paid\n- **לא שולם**: Issued\n"
                "- **החודש** ו**החודש שעבר**: לפי Created, שעון ישראל\n- **המוצר המוביל**: הכי הרבה יחידות ב-Orders\n\n"
-               "כדי לסמן תשלום: לשנות Status ל-**Paid** ב-Airtable.\n\n"
+               "כדי לסמן תשלום: לשנות Status ל-**Paid** ב-Airtable (גם paid באותיות קטנות נספר).\n\n"
                "**שגיאות:** 3 ניסיונות בכל קריאה, ואחר כך WF-Error מודיע למנהל.", 420, 330, 5),
         at(0, 0, "### 1. הודעה מהמנהל\n**Telegram Trigger** של בוט המנהל. כל הודעה מפעילה את התהליך מיד.", "פתקית 1"),
         at(340, 0, "### 2. בעל העסק?\n**IF** על ה-Chat ID: רק בעל העסק נענה.\n\nהודעה מכל אדם אחר נעצרת כאן "

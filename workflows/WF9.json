@@ -167,31 +167,31 @@
             {
               "id": "f1",
               "name": "Revenue",
-              "value": "={{ ['Issued', 'Paid'].includes(String(($json.fields ?? $json).Status ?? '')) ? Number(($json.fields ?? $json).Total ?? 0) : 0 }}",
+              "value": "={{ ['issued', 'paid'].includes(String(($json.fields ?? $json).Status ?? '').trim().toLowerCase()) ? Number(($json.fields ?? $json).Total ?? 0) : 0 }}",
               "type": "number"
             },
             {
               "id": "f2",
               "name": "MonthRevenue",
-              "value": "={{ ['Issued', 'Paid'].includes(String(($json.fields ?? $json).Status ?? '')) && (($json.fields ?? $json).Created ? DateTime.fromISO(($json.fields ?? $json).Created).setZone('Asia/Jerusalem').toFormat('yyyy-MM') === $now.setZone('Asia/Jerusalem').toFormat('yyyy-MM') : false) ? Number(($json.fields ?? $json).Total ?? 0) : 0 }}",
+              "value": "={{ ['issued', 'paid'].includes(String(($json.fields ?? $json).Status ?? '').trim().toLowerCase()) && (($json.fields ?? $json).Created ? DateTime.fromISO(($json.fields ?? $json).Created).setZone('Asia/Jerusalem').toFormat('yyyy-MM') === $now.setZone('Asia/Jerusalem').toFormat('yyyy-MM') : false) ? Number(($json.fields ?? $json).Total ?? 0) : 0 }}",
               "type": "number"
             },
             {
               "id": "f3",
               "name": "LastMonthRevenue",
-              "value": "={{ ['Issued', 'Paid'].includes(String(($json.fields ?? $json).Status ?? '')) && (($json.fields ?? $json).Created ? DateTime.fromISO(($json.fields ?? $json).Created).setZone('Asia/Jerusalem').toFormat('yyyy-MM') === $now.setZone('Asia/Jerusalem').minus({ months: 1 }).toFormat('yyyy-MM') : false) ? Number(($json.fields ?? $json).Total ?? 0) : 0 }}",
+              "value": "={{ ['issued', 'paid'].includes(String(($json.fields ?? $json).Status ?? '').trim().toLowerCase()) && (($json.fields ?? $json).Created ? DateTime.fromISO(($json.fields ?? $json).Created).setZone('Asia/Jerusalem').toFormat('yyyy-MM') === $now.setZone('Asia/Jerusalem').minus({ months: 1 }).toFormat('yyyy-MM') : false) ? Number(($json.fields ?? $json).Total ?? 0) : 0 }}",
               "type": "number"
             },
             {
               "id": "f4",
               "name": "Unpaid",
-              "value": "={{ String(($json.fields ?? $json).Status ?? '') === 'Issued' ? Number(($json.fields ?? $json).Total ?? 0) : 0 }}",
+              "value": "={{ String(($json.fields ?? $json).Status ?? '').trim().toLowerCase() === 'issued' ? Number(($json.fields ?? $json).Total ?? 0) : 0 }}",
               "type": "number"
             },
             {
               "id": "f5",
               "name": "UnpaidCount",
-              "value": "={{ String(($json.fields ?? $json).Status ?? '') === 'Issued' ? 1 : 0 }}",
+              "value": "={{ String(($json.fields ?? $json).Status ?? '').trim().toLowerCase() === 'issued' ? 1 : 0 }}",
               "type": "number"
             }
           ]
@@ -531,7 +531,7 @@
         -352
       ],
       "parameters": {
-        "content": "### מה נחשב מה\n- **הכנסות**: Status = Issued או Paid\n- **לא שולם**: Issued\n- **החודש** ו**החודש שעבר**: לפי Created, שעון ישראל\n- **המוצר המוביל**: הכי הרבה יחידות ב-Orders\n\nכדי לסמן תשלום: לשנות Status ל-**Paid** ב-Airtable.\n\n**שגיאות:** 3 ניסיונות בכל קריאה, ואחר כך WF-Error מודיע למנהל.",
+        "content": "### מה נחשב מה\n- **הכנסות**: Status = Issued או Paid\n- **לא שולם**: Issued\n- **החודש** ו**החודש שעבר**: לפי Created, שעון ישראל\n- **המוצר המוביל**: הכי הרבה יחידות ב-Orders\n\nכדי לסמן תשלום: לשנות Status ל-**Paid** ב-Airtable (גם paid באותיות קטנות נספר).\n\n**שגיאות:** 3 ניסיונות בכל קריאה, ואחר כך WF-Error מודיע למנהל.",
         "width": 420,
         "height": 330,
         "color": 5
