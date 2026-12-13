@@ -393,7 +393,7 @@ const VIEWS = [
 const TABLES = VIEWS.filter(v => v.columns).map(v => v.id);
 const STATUS_LABELS = {
   Queued: ["בתור להפקה", "warn"], Invalid: ["שגויה", "bad"], Issued: ["לא שולמה", "warn"], Paid: ["שולמה", "good"],
-  PdfError: ["תקלה במסמך", "bad"], New: ["חדש", ""], Duplicate: ["כפול", "bad"], Contacted: ["נשלחה פנייה", ""],
+  PdfError: ["תקלה במסמך", "bad"], New: ["חדש", ""], Review: ["ממתין לאישור", "warn"], Duplicate: ["כפול", "bad"], Contacted: ["נשלחה פנייה", ""],
   Replied: ["ענה", ""], Interested: ["מעוניין", "good"], NotInterested: ["לא מעוניין", ""], EmailError: ["תקלה במייל", "bad"],
   Open: ["פתוחה", ""], "In Progress": ["בטיפול", "warn"], Done: ["בוצעה", "good"],
 };
